@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Windows 10 安裝 Ruby + Rails + Node.js + Git + postgresql · 小菜的 Blog</title>
+    <meta name="description" content="一口氣將常用的軟體建置起來 包含 Ubuntu、Ruby、rvm、Rails、Node.js、npm、Git、postgresql...等 實用度滿分的大補帖~~ 作業系統環境： 作業系統：Windows 10 x64 系統版本：1903 (OS 組建 18362.418) 為何">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/windows-rails-setup/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Windows 10 安裝 Ruby + Rails + Node.js + Git + postgresql · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="一口氣將常用的軟體建置起來 包含 Ubuntu、Ruby、rvm、Rails、Node.js、npm、Git、postgresql...等 實用度滿分的大補帖~~ 作業系統環境： 作業系統：Windows 10 x64 系統版本：1903 (OS 組建 18362.418) 為何">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/windows-rails-setup/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="windows-rails-setup" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/tags/Ruby/">Ruby</a>
+          </div>
+          <h1>Windows 10 安裝 Ruby + Rails + Node.js + Git + postgresql</h1>
+          
+          <div class="byline">
+            <time datetime="2019-10-12">2019.10.12</time>
+            <b></b>
+            13 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E7%92%B0%E5%A2%83%E5%BB%BA%E7%BD%AE">
+                    環境建置
+                  </a><a href="#%E7%92%B0%E5%A2%83%E4%BB%8B%E7%B4%B9-1">
+                    環境介紹
+                  </a><a href="#%E5%AE%89%E8%A3%9D-ubuntu-1">
+                    安裝 Ubuntu
+                  </a><a href="#%E5%AE%89%E8%A3%9D-ruby-1">
+                    安裝 Ruby
+                  </a><a href="#%E5%AE%89%E8%A3%9D-rvm-1">
+                    安裝 rvm
+                  </a><a class="sub" href="#%E5%AE%89%E8%A3%9D-ruby-2-6-3-%E7%89%88%E6%9C%AC">
+                    安裝 Ruby 2.6.3 版本
+                  </a><a href="#%E5%AE%89%E8%A3%9D-rails-1">
+                    安裝 Rails
+                  </a><a class="sub" href="#%E5%AE%89%E8%A3%9D%E7%89%B9%E5%AE%9A%E7%89%88%E6%9C%AC-rails-1">
+                    安裝特定版本 Rails
+                  </a><a href="#%E5%BB%BA%E7%AB%8B-rails-%E5%B0%88%E6%A1%88-1">
+                    建立 Rails 專案
+                  </a><a class="sub" href="#%E5%BB%BA%E7%AB%8B-rails-6-0-0-%E5%B0%88%E6%A1%88">
+                    建立 Rails 6.0.0 專案
+                  </a><a href="#%E5%AE%89%E8%A3%9D-node-js">
+                    安裝 Node.js
+                  </a><a class="sub" href="#%E5%BB%BA%E7%AB%8B%E7%89%B9%E5%AE%9A%E7%89%88%E6%9C%AC-rails-%E5%B0%88%E6%A1%88-1">
+                    建立特定版本 Rails 專案
+                  </a><a href="#%E5%AE%89%E8%A3%9D-git-1">
+                    安裝 Git
+                  </a><a href="#ubuntu-%E4%B8%8A-git-%E7%89%88%E6%9C%AC%E6%9B%B4%E6%96%B0-1">
+                    Ubuntu 上 Git 版本更新
+                  </a><a href="#%E5%AE%89%E8%A3%9D-postgresql-1">
+                    安裝 postgresql
+                  </a><a href="#q-amp-a">
+                    Q &amp; A
+                  </a><a href="#%E7%82%BA%E4%BD%95%E4%B8%8D%E7%94%A8-ubuntu-%E7%9A%84-git-%E8%80%8C%E8%A6%81%E5%AE%89%E8%A3%9D-git-bash-1">
+                    為何不用 Ubuntu 的 Git 而要安裝 Git Bash ?
+                  </a><a href="#ubuntu-%E8%B7%AF%E5%BE%91%E5%90%8D%E7%A8%B1%E5%A4%AA%E9%95%B7%EF%BC%8C%E5%A6%82%E4%BD%95%E7%B8%AE%E7%9F%AD">
+                    Ubuntu 路徑名稱太長，如何縮短 ?
+                  </a><a href="#ubuntu-%E7%9A%84%E6%B8%B8%E6%A8%99%E6%B6%88%E5%A4%B1%EF%BC%8C%E8%A9%B2%E6%80%8E%E8%BE%A6">
+                    Ubuntu 的游標消失，該怎辦?
+                  </a><a href="#ubuntu-%E9%A1%AF%E7%A4%BA%E7%9A%84%E9%A1%8F%E8%89%B2%E8%AA%BF%E6%95%B4-1">
+                    Ubuntu 顯示的顏色調整
+                  </a><a href="#%E5%8F%83%E8%80%83-1">
+                    參考
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <p>一口氣將常用的軟體建置起來<br>
+包含 Ubuntu、Ruby、rvm、Rails、Node.js、npm、Git、postgresql...等<br>
+實用度滿分的大補帖~~</p>
+<h1><span id="環境建置">環境建置</span></h1>
+<h2 id="環境介紹-1"><span id="環境介紹">環境介紹</span></h2>
+<p>作業系統環境：<br>
+作業系統：Windows 10 x64<br>
+系統版本：1903 (OS 組建 18362.418)</p>
+<p><img src="qrWaiDm.png" alt></p>
+<p><img src="o9Cbjm2.png" alt></p>
+<hr>
+<h2 id="安裝-ubuntu-1"><span id="安裝-ubuntu">安裝 Ubuntu</span></h2>
+<p><strong>為何要先安裝 Ubuntu ?</strong><br>
+因為許多 code 軟體在 Windows 上支援度很低甚至不支援<br>
+在 Windows 上安裝 Ubuntu 子系統來操作算是比較方便了<br>
+(還是比不過 Mac 方便...</p>
+<p>接下來開始一連串安裝教學：</p>
+<p>Windows 10 內建「Microsoft Store」，透過 Microsoft Store 安裝 <a href="https://www.microsoft.com/zh-tw/p/ubuntu-1804-lts/9n9tngvndl3q" target="_blank" rel="noopener">Ubuntu 18.04 LTS</a></p>
+<p><img src="X9a93zl.png" alt></p>
+<p><img src="XIEdVNL.png" alt></p>
+<p><img src="ONrdnMj.png" alt></p>
+<p>接著開啟 Ubuntu，出現以下的錯誤，用管理者權限開啟「Windows PowerShell」</p>
+<p><img src="yGQQPtx.png" alt></p>
+<p>開啟「Windows PowerSeell」，輸入</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux</span><br></pre></td></tr></table></figure></p>
+<p>並重新開機，再次開啟 Ubuntu 即可正常使用。</p>
+<p><img src="BhMvAK9.png" alt></p>
+<p><img src="gCMp9KN.png" alt></p>
+<hr>
+<p>第一次開啟 Ubuntu 需要跑幾分鐘，接著輸入自訂義的帳號及密碼。</p>
+<p><img src="onytyQS.png" alt></p>
+<hr>
+<h2 id="安裝-ruby-1"><span id="安裝-ruby">安裝 Ruby</span></h2>
+<p>在 Ubuntu (以下簡稱「終端機 (Terminal)」) 中輸入如下：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ sudo apt-get update</span><br><span class="line">$ sudo apt-get install ruby</span><br><span class="line"></span><br><span class="line"><span class="comment"># 代表註解，不用輸入</span></span><br><span class="line"><span class="comment"># $ 代表這段指令要在 Terminal 輸入， $ 本身不用輸入</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="99qn2tB.png" alt></p>
+<p><img src="EzHNA2q.png" alt></p>
+<p><img src="UbmGboH.png" alt></p>
+<hr>
+<p>確認 Ruby 是否安裝及版本查詢</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ ruby -v           # ruby 2.5.1p57 (2018-03-29 revision 63029 [x86_64-linux-gnu])</span><br><span class="line">$ ruby --version    # 與上面指令效果一樣，擇一使用即可</span><br></pre></td></tr></table></figure></p>
+<p><img src="e6n3ISm.png" alt></p>
+<hr>
+<h2 id="安裝-rvm-1"><span id="安裝-rvm">安裝 rvm</span></h2>
+<p>依序於 Terminal 輸入如下：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ \curl -sSL <span class="symbol">https:</span>/<span class="regexp">/get.rvm.io | bash -s stable</span></span><br><span class="line"><span class="regexp">$ gpg --keyserver hkp:/</span><span class="regexp">/pool.sks-keyservers.net --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3 7D2BAF1CF37B13E2069D6956105BD0E739499BDB</span></span><br><span class="line"><span class="regexp">$ \curl -sSL https:/</span><span class="regexp">/get.rvm.io | bash -s stable</span></span><br><span class="line"><span class="regexp"></span></span><br><span class="line"><span class="regexp"># 安裝後，Ubuntu 要重開</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="Y9LUDQX.png" alt></p>
+<p><img src="LpHIgCm.png" alt></p>
+<p><img src="B9FzlPj.png" alt></p>
+<p>rvm 版本查詢</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ rvm -v</span><br><span class="line"></span><br><span class="line"><span class="comment"># rvm 1.29.9 (latest) by Michal Papis, Piotr Kuczynski, Wayne E. Seguin [https://rvm.io]</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="JG0rtYE.png" alt></p>
+<p>列出目前所有可安裝的清單</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ rvm list known</span><br></pre></td></tr></table></figure></p>
+<p><img src="DIS7lDN.png" alt></p>
+<h3 id="安裝-ruby-2-6-3-版本"><span id="安裝-ruby-263-版本">安裝 Ruby 2.6.3 版本</span></h3>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ rvm install 2.6.3</span><br></pre></td></tr></table></figure></p>
+<p><img src="dPB7opK.png" alt></p>
+<p>版本確認</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ ruby -v</span><br><span class="line"></span><br><span class="line"><span class="comment"># ruby 2.6.3p62 (2019-04-16 revision 67580) [x86_64-linux]</span></span><br></pre></td></tr></table></figure></p>
+<hr>
+<h2 id="安裝-rails-1"><span id="安裝-rails">安裝 Rails</span></h2>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ gem install rails</span><br></pre></td></tr></table></figure></p>
+<p>上述指令會安裝目前最新版本 Rails (寫文章時最新版本為 Rails 6.0.0)</p>
+<p><img src="Ft5ILs9.png" alt></p>
+<h3 id="安裝特定版本-rails-1"><span id="安裝特定版本-rails">安裝特定版本 Rails</span></h3>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ gem install rails -v <span class="number">5.2</span>.<span class="number">3</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 以 Rails 5.2.3 版本為例</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="iCY9R6m.png" alt></p>
+<hr>
+<h2 id="建立-rails-專案-1"><span id="建立-rails-專案">建立 Rails 專案</span></h2>
+<h3 id="建立-rails-6-0-0-專案"><span id="建立-rails-600-專案">建立 Rails 6.0.0 專案</span></h3>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ rails new your_project_name</span><br></pre></td></tr></table></figure></p>
+<p><img src="jpy36h7.png" alt></p>
+<p><img src="qWiHRVF.png" alt></p>
+<h2 id="安裝-node-js"><span id="安裝-nodejs">安裝 Node.js</span></h2>
+<p>以安裝 Node.js 12.x 版本為例</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ sudo apt update</span><br><span class="line">$ sudo apt install build-essential apt-transport-https lsb-release ca-certificates curl</span><br><span class="line">$ curl -sL <span class="symbol">https:</span>/<span class="regexp">/deb.nodesource.com/setup</span>_12.x <span class="params">| sudo -E bash -</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="4ElSULN.png" alt></p>
+<p>安裝 Node.js 和 npm</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ sudo apt install nodejs</span><br></pre></td></tr></table></figure></p>
+<p><img src="gJPYGHa.png" alt></p>
+<p>版本查詢</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ node -v    # v12.11.1</span><br><span class="line">$ npm -v     # v6.11.3</span><br></pre></td></tr></table></figure></p>
+<p><img src="Yxa80zW.png" alt></p>
+<p>參考：<br>
+<a href="https://websiteforstudents.com/how-to-install-node-js-10-11-12-on-ubuntu-16-04-18-04-via-apt-and-snap/" target="_blank" rel="noopener">How To Install Node.Js 10 / 11 / 12 On Ubuntu 16.04 | 18.04 Via APT And SNAP</a></p>
+<hr>
+<p>裝好 Node.js 後，回到 Rails 專案繼續下一步<br>
+接著執行 rails server</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ rails serever</span><br><span class="line">$ rails s</span><br><span class="line"></span><br><span class="line"># 上述兩個指令意思一樣</span><br></pre></td></tr></table></figure></p>
+<p>會發現依然噴許多錯誤訊息</p>
+<p><img src="SpfE9t6.png" alt></p>
+<p>錯誤訊息中貼心提醒缺少 webpacker，由於 webpacker 需要 yarn<br>
+因此先安裝 yran 後再裝 webpacker<br>
+依序輸入：</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">$ rails webpacker:install</span><br><span class="line">$ curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -</span><br><span class="line">$ echo &quot;deb https://dl.yarnpkg.com/debian/ stable main&quot; | sudo tee /etc/apt/sources.list.d/yarn.list</span><br><span class="line">$ sudo apt-get update &amp;&amp; sudo apt-get install yarn</span><br><span class="line">$ yarn --version</span><br><span class="line">$ rails webpacker:install</span><br></pre></td></tr></table></figure></p>
+<p><img src="U1XTAmY.png" alt></p>
+<p>成功開啟的畫面如下：</p>
+<p><img src="IKYcI8r.png" alt></p>
+<h3 id="建立特定版本-rails-專案-1"><span id="建立特定版本-rails-專案">建立特定版本 Rails 專案</span></h3>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ rails _5.<span class="number">2.3_</span> new your_project_name</span><br><span class="line"></span><br><span class="line"><span class="comment"># 以 rails 5.2.3 版本為例</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="fjeC86u.png" alt></p>
+<p><img src="YtiO55b.png" alt></p>
+<p>接著執行 Rails 專案</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ rails server</span><br><span class="line">$ rails s</span><br><span class="line"></span><br><span class="line"># 上述兩個指令意思一樣</span><br></pre></td></tr></table></figure></p>
+<p>成功開啟的畫面如下：</p>
+<p><img src="laDbxHb.png" alt></p>
+<p>參考：<br>
+<a href="https://yarnpkg.com/lang/en/docs/install/#debian-stable" target="_blank" rel="noopener">Yarn Docs</a></p>
+<hr>
+<h2 id="安裝-git-1"><span id="安裝-git">安裝 Git</span></h2>
+<p>下載連結：<a href="https://git-scm.com/download/win" target="_blank" rel="noopener">https://git-scm.com/download/win</a></p>
+<p><img src="FPxfB7U.png" alt></p>
+<p>下載後，執行，無腦安裝法，下一步直到安裝好為止。</p>
+<p><img src="CiGOsTG.png" alt></p>
+<p>輸入</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ git version</span><br></pre></td></tr></table></figure></p>
+<p>確認安裝版本即大功告成</p>
+<p><img src="ndCsCAw.png" alt></p>
+<h2 id="ubuntu-上-git-版本更新-1"><span id="ubuntu-上-git-版本更新">Ubuntu 上 Git 版本更新</span></h2>
+<p>Ubuntu 很貼心內建 Git v2.17.1 版本，覺得版本老舊更新如下：</p>
+<ol>
+<li>先更新本地端索引：</li>
+</ol>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ sudo apt update</span><br><span class="line">$ sudo apt install make libssl-dev libghc-zlib-dev libcurl4-gnutls-dev libexpat1-dev gettext unzip</span><br></pre></td></tr></table></figure></p>
+<ol start="2">
+<li>
+<p>到 Git 的 <a href="https://github.com/git/git" target="_blank" rel="noopener">GitHub</a> 上挑選需要更新的版本<br>
+<img src="e3DnTkm.png" alt></p>
+</li>
+<li>
+<p>先移到暫存區</p>
+</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ cd /tmp</span><br></pre></td></tr></table></figure></p>
+<ol start="4">
+<li>使用 <code>wget</code> 命令安裝複製的 zip 文件鏈接。我們將為文件指定一個新名稱：git.zip</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ wget <span class="symbol">https:</span>/<span class="regexp">/github.com/git</span><span class="regexp">/git/archive</span><span class="regexp">/v2.23.0.zip -O git.zip</span></span><br><span class="line"><span class="regexp"></span></span><br><span class="line"><span class="regexp"># 以 Git 2.23.0 版本為例</span></span><br></pre></td></tr></table></figure></p>
+<ol start="5">
+<li>解壓縮下載的文件，並通過輸入以下內容進入目錄</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ unzip git.zip</span><br><span class="line">$ cd git-*</span><br></pre></td></tr></table></figure></p>
+<ol start="6">
+<li>輸入以下兩個指令來製作軟體並進行安裝</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ make prefix=<span class="regexp">/usr/local</span> all</span><br><span class="line">$ sudo make prefix=<span class="regexp">/usr/local</span> install</span><br><span class="line"></span><br><span class="line"><span class="comment"># 安裝完後，Ubuntu 要重開</span></span><br></pre></td></tr></table></figure></p>
+<ol start="7">
+<li>安裝完成後，確認 Git 版本</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ git --version</span><br><span class="line"></span><br><span class="line"><span class="comment"># git version 2.23.0</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="ElPiHRV.png" alt></p>
+<p>參考：<br>
+<a href="https://www.digitalocean.com/community/tutorials/how-to-install-git-on-ubuntu-18-04" target="_blank" rel="noopener">How To Install Git on Ubuntu 18.04</a></p>
+<hr>
+<h2 id="安裝-postgresql-1"><span id="安裝-postgresql">安裝 postgresql</span></h2>
+<p>Rails 內建資料庫 SQLite 練習上很方便，但實務完全不會用<br>
+(詳細原因自行 Google)<br>
+因此我們要手動安裝 postgresql 資料庫，以備需要時可以使用<br>
+至於如何更換 Rails 專案內資料庫，有機會再寫一篇介紹</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ sudo apt-get install wget ca-certificates</span><br><span class="line">$ wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -</span><br><span class="line">$ sudo sh -c &apos;echo &quot;deb http://apt.postgresql.org/pub/repos/apt/ `lsb_release -cs`-pgdg main&quot; &gt;&gt; /etc/apt/sources.list.d/pgdg.list&apos;</span><br><span class="line">$ sudo apt-get update</span><br><span class="line">$ sudo apt-get install postgresql postgresql-contrib</span><br></pre></td></tr></table></figure></p>
+<p><img src="FujtKO7.png" alt></p>
+<p>版本查詢</p>
+<p><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">$ psql <span class="comment">--version</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># psql (PostgreSQL) 11.5 (Ubuntu 11.5-3.pgdg18.04+1)</span></span><br></pre></td></tr></table></figure></p>
+<p><strong>接下來會比較繁瑣，建議先看下方圖片並瞭解後，再動作</strong></p>
+<p><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">$ sudo service postgresql <span class="keyword">start</span></span><br><span class="line">$ pg_lsclusters</span><br><span class="line"></span><br><span class="line"><span class="comment"># pg_lscluster &lt;version&gt; &lt;cluster&gt; start</span></span><br><span class="line">$ pg_ctlcluster <span class="number">11</span> <span class="keyword">main</span> <span class="keyword">start</span></span><br><span class="line"></span><br><span class="line">$ sudo service postgresql restart</span><br><span class="line"></span><br><span class="line"><span class="comment"># sudo -u postgres createuser &lt;username&gt;</span></span><br><span class="line">$ sudo -u postgres createuser river</span><br><span class="line"></span><br><span class="line"><span class="comment"># sudo -u postgres createdb &lt;database_name&gt;</span></span><br><span class="line">$ sudo -u postgres createdb river</span><br><span class="line"></span><br><span class="line">$ sudo apt-<span class="keyword">get</span> <span class="keyword">install</span> libpq-dev</span><br></pre></td></tr></table></figure></p>
+<p><img src="zSe6Fyb.png" alt></p>
+<p><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">$ sudo -u postgres -i</span><br><span class="line">$ psql</span><br><span class="line"></span><br><span class="line"><span class="comment"># 範例：</span></span><br><span class="line"><span class="comment">#= ALTER USER username CREATEDB;</span></span><br><span class="line"><span class="comment"># 我的：</span></span><br><span class="line">= <span class="keyword">ALTER</span> <span class="keyword">USER</span> river CREATEDB;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 範例：</span></span><br><span class="line"><span class="comment">#= GRANT ALL PRIVILEGES ON  DATABASE database_name to new_user;</span></span><br><span class="line"><span class="comment"># 我的：</span></span><br><span class="line">= <span class="keyword">GRANT</span> <span class="keyword">ALL</span> <span class="keyword">PRIVILEGES</span> <span class="keyword">ON</span>  <span class="keyword">DATABASE</span> river <span class="keyword">to</span> river;</span><br><span class="line"></span><br><span class="line"><span class="comment"># SQL 語法以 = 表示，從 = 後面開始輸入</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="BI29e7j.png" alt></p>
+<p>參考：<br>
+<a href="https://tecadmin.net/install-postgresql-server-on-ubuntu/" target="_blank" rel="noopener">How to Install PostgreSQL 11 on Ubuntu 18.04 &amp; 16.04 LTS</a></p>
+<hr>
+<h1><span id="q-amp-a">Q &amp; A</span></h1>
+<h2 id="為何不用-ubuntu-的-git-而要安裝-git-bash-1"><span id="為何不用-ubuntu-的-git-而要安裝-git-bash">為何不用 Ubuntu 的 Git 而要安裝 Git Bash ?</span></h2>
+<p>我也想都在 Ubuntu 上操作就好 (吶喊<br>
+但 <code>$ git push</code> 時，會遇到即使輸入正確的帳號密碼，仍會說驗證錯誤，無法上傳 <a href="https://github.com/River-Ye" target="_blank" rel="noopener">GitHub</a> 啊...<br>
+撇除 push 功能外， Ubuntu 上的 Git 功能還是可以用喔~</p>
+<h2 id="ubuntu-路徑名稱太長，如何縮短"><span id="ubuntu-路徑名稱太長如何縮短">Ubuntu 路徑名稱太長，如何縮短 ?</span></h2>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ vi ~/.bashrc</span><br></pre></td></tr></table></figure></p>
+<p>修改約第 60 - 62 行 <code>$color_prompt</code> 的內容</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"># 修改前</span><br><span class="line">if [ &quot;$color_prompt&quot; = yes ]; then</span><br><span class="line">    PS1=&apos;$&#123;debian_chroot:+($debian_chroot)&#125;\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ &apos;</span><br><span class="line">else</span><br><span class="line">    PS1=&apos;$&#123;debian_chroot:+($debian_chroot)&#125;\u@\h:\w\$ &apos;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"># 修改後</span><br><span class="line">if [ &quot;$color_prompt&quot; = yes ]; then</span><br><span class="line">    PS1=&apos;$&#123;debian_chroot:+($debian_chroot)&#125;\[[\033[01;32m\]\w\[\033[00m\]]\$ &apos;</span><br><span class="line">else</span><br><span class="line">    PS1=&apos;$&#123;debian_chroot:+($debian_chroot)&#125;\$ &apos;</span><br></pre></td></tr></table></figure></p>
+<p><img src="G0RGtU4.png" alt></p>
+<p>修改儲存離開後，輸入：</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ source ~/.bashrc</span><br></pre></td></tr></table></figure></p>
+<p>即可看到修改狀態 (免重開 Ubuntu)</p>
+<p><img src="Nm2JFfz.png" alt></p>
+<p>參考：<br>
+<a href="https://blog.csdn.net/jimson_zhu/article/details/81281972" target="_blank" rel="noopener">Ubuntu（Linux）命令行终端命令提示符过长和提示符颜色显示等效果设置</a></p>
+<h2 id="ubuntu-的游標消失，該怎辦"><span id="ubuntu-的游標消失該怎辦">Ubuntu 的游標消失，該怎辦?</span></h2>
+<ol>
+<li>
+<p>將 Windows 預設輸入模式從「中文模式」改為「英數模式」，並重開 Ubuntu。
+<img src="nXTMCW9.png" alt></p>
+</li>
+<li>
+<p>在 Ubuntu 中若不小心切換到中文模式並輸入任意鍵時，游標又會消失，解決方法為<strong>在 Ubuntu 中輸入任意中文字後並按確認</strong> (並非送出指令喔)，此時游標再次出現，接著切換回「英數模式」即可。 (中英文切換快捷鍵：Shift 按一下)</p>
+</li>
+</ol>
+<h2 id="ubuntu-顯示的顏色調整-1"><span id="ubuntu-顯示的顏色調整">Ubuntu 顯示的顏色調整</span></h2>
+<p>Ubuntu 中文字、背景、字型、字型大小等全都可以修改，修方方法如下：<br>
+<strong>滑鼠右鍵點選 Ubuntu 左上角 Logo，選擇「內容」即可進入修改。</strong></p>
+<p>個人 Ubuntu 終端機設定可供參考：</p>
+<p><img src="ZDWO51Z.png" alt>
+<img src="x0KyibK.png" alt>
+<img src="rjAD3In.png" alt></p>
+<hr>
+<h2 id="參考-1"><span id="參考">參考</span></h2>
+<ol>
+<li><a href="https://railsbook.tw/chapters/02-environment-setup.html" target="_blank" rel="noopener">為你自己學 Ruby on Rails - 環境設定</a></li>
+<li><a href="https://gitbook.tw/chapters/environment/install-git-in-windows.html" target="_blank" rel="noopener">為你自己學 Git - 安裝在 Windows 作業系統</a></li>
+</ol>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Ruby/">#Ruby</a><a href="/tags/Rails/">#Rails</a><a href="/tags/Node-js/">#Node.js</a><a href="/tags/Git/">#Git</a><a href="/tags/postgresql/">#postgresql</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Windows 10 安裝 Ruby + Rails + Node.js + Git + postgresql" data-url="https://riverye.com/2019/10/12/Windows 10 安裝 Ruby + Rails + Node.js + Git + postgresql/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

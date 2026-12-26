@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day21 - Ruby on Rails 中常見的 N+1 與解法 · 小菜的 Blog</title>
+    <meta name="description" content="在 Ruby on Rails 中，透過 ORM (Object Relational Mapping) 使我們可以輕易地對不同表進行操作，方便之餘，一不小心就可能會寫出 N+1 後續的文章會以此 repo 作為範例 N+1 指的是 SQL 撈資料時，明明可以一次撈完 (ex: ">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-n-plus-one/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day21 - Ruby on Rails 中常見的 N+1 與解法 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="在 Ruby on Rails 中，透過 ORM (Object Relational Mapping) 使我們可以輕易地對不同表進行操作，方便之餘，一不小心就可能會寫出 N+1 後續的文章會以此 repo 作為範例 N+1 指的是 SQL 撈資料時，明明可以一次撈完 (ex: ">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-n-plus-one/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-n-plus-one" data-series="ithome-12" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                21 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-12/">
+              Linux 工具與 Rails 開發
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-12-intro/">
+                  <span>01</span>
+                  不免俗一定要來一下的參賽宣言
+                </a><a href="/posts/chrome-screenshots/">
+                  <span>02</span>
+                  Chrome 的小技巧 - 內建截圖功能
+                </a><a href="/posts/chrome-qr-code/">
+                  <span>03</span>
+                  Chrome 的小技巧 - 內建 URL 轉 QRcode
+                </a><a href="/posts/mac-developer-tools/">
+                  <span>04</span>
+                  Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)
+                </a><a href="/posts/mac-shortcuts/">
+                  <span>05</span>
+                  Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+                </a><a href="/posts/linux-command-basics/">
+                  <span>06</span>
+                  一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)
+                </a><a href="/posts/linux-processes-disk/">
+                  <span>07</span>
+                  一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)
+                </a><a href="/posts/linux-text-tools/">
+                  <span>08</span>
+                  一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+                </a><a href="/posts/linux-search-encoding/">
+                  <span>09</span>
+                  一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)
+                </a><a href="/posts/linux-processes-network/">
+                  <span>10</span>
+                  一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+                </a><a href="/posts/linux-fzf-tldr/">
+                  <span>11</span>
+                  一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)
+                </a><a href="/posts/linux-cowsay-cmatrix/">
+                  <span>12</span>
+                  一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)
+                </a><a href="/posts/git-commands/">
+                  <span>13</span>
+                  一些 Git 指令
+                </a><a href="/posts/ruby-benchmark/">
+                  <span>14</span>
+                  在 Ruby 中使用 Benchmark 比較哪個方法比較快
+                </a><a href="/posts/request-inspection/">
+                  <span>15</span>
+                  如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例
+                </a><a href="/posts/rails-rubocop/">
+                  <span>16</span>
+                  Ruby on Rails 中的風格管理套件 RuboCop
+                </a><a href="/posts/ruby-awesome-print/">
+                  <span>17</span>
+                  Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀
+                </a><a href="/posts/rails-logger/">
+                  <span>18</span>
+                  Ruby on Rails 中的 Logger 紀錄的介紹與應用
+                </a><a href="/posts/rails-rspec/">
+                  <span>19</span>
+                  Ruby on Rails 測試篇 - RSpec
+                </a><a href="/posts/rails-cucumber/">
+                  <span>20</span>
+                  Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+                </a><a href="/posts/rails-n-plus-one/" aria-current="page">
+                  <span>21</span>
+                  Ruby on Rails 中常見的 N+1 與解法
+                </a><a href="/posts/rails-race-conditions/">
+                  <span>22</span>
+                  Ruby on Rails 中的 Race Condition
+                </a><a href="/posts/rails-redis/">
+                  <span>23</span>
+                  Ruby on Rails 中的 Redis 的介紹與應用
+                </a><a href="/posts/rails-resque/">
+                  <span>24</span>
+                  Ruby on Rails 中的 Resque 的介紹與應用
+                </a><a href="/posts/rails-sidekiq/">
+                  <span>25</span>
+                  Ruby on Rails 中的 Sidekiq 的介紹與應用
+                </a><a href="/posts/rails-ffmpeg/">
+                  <span>26</span>
+                  Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+                </a><a href="/posts/rails-foreman/">
+                  <span>27</span>
+                  Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+                </a><a href="/posts/rails-slack/">
+                  <span>28</span>
+                  Ruby on Rails 中串 Slack 通知
+                </a><a href="/posts/ruby-struct-openstruct/">
+                  <span>29</span>
+                  Ruby 中的 Struct 與 OpenStruct
+                </a><a href="/posts/ithome-12-retrospective/">
+                  <span>30</span>
+                  不免俗一定要來一下的完賽心得
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-12/">
+                第 12 屆鐵人賽 · Day 21
+              </a>
+          </div>
+          <h1>Day21 - Ruby on Rails 中常見的 N+1 與解法</h1>
+          
+          <div class="byline">
+            <time datetime="2020-09-26">2020.09.26</time>
+            <b></b>
+            5 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E4%BB%8B%E7%B4%B9-1">
+                    介紹
+                  </a><a class="sub" href="#n-1-%E6%9C%AC%E4%BA%BA">
+                    N+1 本人
+                  </a><a href="#%E5%A6%82%E4%BD%95%E8%A7%A3%E6%B1%BA-n-1">
+                    如何解決 N+1
+                  </a><a class="sub" href="#%E7%94%A8-includes-%E8%A7%A3-n-1">
+                    用 includes 解 N+1
+                  </a><a href="#%E5%A6%82%E4%BD%95%E7%9F%A5%E9%81%93%E5%93%AA%E4%BA%9B%E5%9C%B0%E6%96%B9%E6%9C%89-n-1">
+                    如何知道哪些地方有 N+1
+                  </a><a class="sub" href="#%E5%AE%89%E8%A3%9D%E6%96%B9%E5%BC%8F-1">
+                    安裝方式
+                  </a><a class="sub" href="#%E8%8B%A5%E6%9C%89-n-1-%E6%9C%83%E6%9C%89%E6%8F%90%E9%86%92%E8%A6%96%E7%AA%97">
+                    若有 N+1 會有提醒視窗
+                  </a><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>在 Ruby on Rails 中，透過 ORM (Object Relational Mapping) 使我們可以輕易地對不同表進行操作，方便之餘，一不小心就可能會寫出 N+1</p>
+<ol>
+<li>到底什麼是 N+1 ?</li>
+<li>該如何解決 ?</li>
+</ol>
+<p>後續的文章會以此 <a href="https://github.com/River-Ye/ironman_12th_2020" target="_blank" rel="noopener">repo 作為範例</a></p>
+<hr>
+<h2 id="介紹-1"><span id="介紹">介紹</span></h2>
+<p>N+1 指的是 SQL 撈資料時，明明可以一次撈完 (ex: 3 筆資料)，卻使用逐筆撈資料的方式處理 (每次只撈 1 筆資料)</p>
+<p>白話文: 使用者要在同間商店買 3 件商品，可一次採買完成，卻分成 3 次購買 <s>(除非是想收集發票</s></p>
+<p>分 3 次購買便是 N ，而 +1 則是使用者決定要去買的那次本身</p>
+<p>導致總共撈了 3+1 次，嚴重影響效能</p>
+<p>直接看例子，會比較好懂，想看 N+1 本人的話，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/10/commits/1d1cb51c593370441d7970d191fb90de5d36e70f" target="_blank" rel="noopener">commit</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># app/models/user.rb</span></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">User</span> &lt; ApplicationRecord</span></span><br><span class="line">  has_many <span class="symbol">:orders</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># app/models/order.rb</span></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">Order</span> &lt; ApplicationRecord</span></span><br><span class="line">  belongs_to <span class="symbol">:user</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># app/controllers/users_controller.rb</span></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">index</span></span></span><br><span class="line">  @users = User.all</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># app/views/users/index.html.erb:24</span></span><br><span class="line">&lt;td&gt;&lt;%= user.orders.sum(&amp;<span class="symbol">:total_price</span>) %&gt;&lt;<span class="regexp">/td&gt;o</span></span><br></pre></td></tr></table></figure></p>
+<p>上述可以正常運作，但也造成了 N+1 的問題發生<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Order 被撈了 3 次</span></span><br><span class="line"></span><br><span class="line">User Load (0.3ms)  SELECT <span class="string">"users"</span>.* FROM <span class="string">"users"</span></span><br><span class="line">Order Load (0.2ms)  SELECT <span class="string">"orders"</span>.* FROM <span class="string">"orders"</span> WHERE <span class="string">"orders"</span>.<span class="string">"user_id"</span> = <span class="variable">$1</span>  [[<span class="string">"user_id"</span>, 1]]</span><br><span class="line">Order Load (0.2ms)  SELECT <span class="string">"orders"</span>.* FROM <span class="string">"orders"</span> WHERE <span class="string">"orders"</span>.<span class="string">"user_id"</span> = <span class="variable">$1</span>  [[<span class="string">"user_id"</span>, 2]]</span><br><span class="line">Order Load (0.3ms)  SELECT <span class="string">"orders"</span>.* FROM <span class="string">"orders"</span> WHERE <span class="string">"orders"</span>.<span class="string">"user_id"</span> = <span class="variable">$1</span>  [[<span class="string">"user_id"</span>, 3]]</span><br></pre></td></tr></table></figure></p>
+<h4 id="n-1-本人"><span id="n1-本人">N+1 本人</span></h4>
+<p><img src="l6z6MrX.png" alt></p>
+<h2 id="如何解決-n-1"><span id="如何解決-n1">如何解決 N+1</span></h2>
+<p>最簡單方法，使用 <code>includes</code>，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/10/commits/75b3afab818d2752f3a484b251ac3f06cf2032e7" target="_blank" rel="noopener">commit</a></p>
+<p>雖然每次會撈回整筆 orders 資訊 (假如我只需要 <code>order.total_price</code> 的資訊，其餘欄位皆不用的話)，會撈比較多東西回來，資料量如果不多的話，<code>includes</code> 是一種解法，資料量多時，會有不同解法 (未來有機會再另寫文章探討<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># app/controllers/users_controller.rb</span></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">index</span></span></span><br><span class="line">  @users = User.includes(<span class="symbol">:orders</span>)</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Order 變成一次查詢完畢</span></span><br><span class="line"></span><br><span class="line">User Load (0.2ms)  SELECT <span class="string">"users"</span>.* FROM <span class="string">"users"</span></span><br><span class="line">Order Load (0.4ms)  SELECT <span class="string">"orders"</span>.* FROM <span class="string">"orders"</span> WHERE <span class="string">"orders"</span>.<span class="string">"user_id"</span> IN (<span class="variable">$1</span>, <span class="variable">$2</span>, <span class="variable">$3</span>)  [[<span class="string">"user_id"</span>, 1], [<span class="string">"user_id"</span>, 2], [<span class="string">"user_id"</span>, 3]]</span><br></pre></td></tr></table></figure></p>
+<h4 id="用-includes-解-n-1"><span id="用-includes-解-n1">用 <code>includes</code> 解 N+1</span></h4>
+<p><img src="C93NG8q.png" alt></p>
+<h2 id="如何知道哪些地方有-n-1"><span id="如何知道哪些地方有-n1">如何知道哪些地方有 N+1</span></h2>
+<p>可使用 <a href="https://github.com/flyerhzm/bullet" target="_blank" rel="noopener">Bullet</a> 這個 <a href="https://rubygems.org/gems/bullet" target="_blank" rel="noopener">Gem</a>，並設定提醒視窗，方便知道是否有 N+1 的問題發生</p>
+<h3 id="安裝方式-1"><span id="安裝方式">安裝方式</span></h3>
+<p>在 Gemfile 加入以下，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/10/commits/d409f928747002ede108addde6c845b4da74a313" target="_blank" rel="noopener">commit</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Gemfile</span></span><br><span class="line"></span><br><span class="line">gem <span class="string">'bullet'</span>, <span class="symbol">group:</span> <span class="string">'development'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 記得要 bundle</span></span><br></pre></td></tr></table></figure></p>
+<p>接著在 <code>development.rb</code> 檔案增加參數設定，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/10/commits/09ca49777155f0bcadfa8449270da2ed87aa2b69" target="_blank" rel="noopener">commit</a></p>
+<p>備註: 更多設定可至<a href="https://github.com/flyerhzm/bullet" target="_blank" rel="noopener">官方網站</a>查詢<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/environments/development.rb</span></span><br><span class="line"></span><br><span class="line">Bullet.enable = <span class="literal">true</span></span><br><span class="line">Bullet.bullet_logger = <span class="literal">true</span></span><br><span class="line">Bullet.console = <span class="literal">true</span></span><br><span class="line">Bullet.add_footer = <span class="literal">true</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 接著重啟 rails server</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="若有-n-1-會有提醒視窗"><span id="若有-n1-會有提醒視窗">若有 N+1 會有提醒視窗</span></h4>
+<p><img src="H4JCQ68.png" alt></p>
+<h2 id="參考資料-1"><span id="參考資料">參考資料</span></h2>
+<p><a href="https://mgleon08.github.io/blog/2016/01/10/ruby-on-rails-include-join-avoid-n-1-query/" target="_blank" rel="noopener">Ruby on Rails - 用 Include 和 Join 避免 N+1 Query</a></p>
+<hr>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>造成網站效能拖慢有許多可能，N+1 只是其中一種</p>
+<p>本篇是淺談其中的 1 種解法，寫這篇時，發現類似文章不下 5 篇以上，若想深入了解，歡迎善用 Google</p>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10244142" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10244142</a><br>
+medium 文章連結：<a href="https://link.medium.com/w4c3ApZw49" target="_blank" rel="noopener">https://link.medium.com/w4c3ApZw49</a><br>
+本文同步發布於 <a href="https://riverye.com/2020/09/26/Day21-Ruby-on-Rails-%E4%B8%AD%E5%B8%B8%E8%A6%8B%E7%9A%84-N-1-%E8%88%87%E8%A7%A3%E6%B3%95/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/12th鐵人賽/">#12th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/rails-cucumber/">
+                <small>← 上一篇</small>
+                Day20 - Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+              </a>
+            <a class="next" href="/posts/rails-race-conditions/">
+                <small>下一篇 →</small>
+                Day22 - Ruby on Rails 中的 Race Condition
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day21 - Ruby on Rails 中常見的 N+1 與解法" data-url="https://riverye.com/2020/09/26/Day21-Ruby-on-Rails-中常見的-N-1-與解法/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Rails 中的 Gemfile 檔案的內容 · 小菜的 Blog</title>
+    <meta name="description" content="建立 Rails 新專案時 (以 5.2.3 為例)，接著開啟專案中「Gemfile」檔案： 會發現第 1–2 行寫著如下： Gemfile 需要至少一個 gem 來源，以 RubyGems 伺服器 URL 格式來說，透過執行產生具有預設 rubygems.org 的 Gemfi">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-gemfile/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Rails 中的 Gemfile 檔案的內容 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="建立 Rails 新專案時 (以 5.2.3 為例)，接著開啟專案中「Gemfile」檔案： 會發現第 1–2 行寫著如下： Gemfile 需要至少一個 gem 來源，以 RubyGems 伺服器 URL 格式來說，透過執行產生具有預設 rubygems.org 的 Gemfi">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-gemfile/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-gemfile" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/tags/Rails/">Rails</a>
+          </div>
+          <h1>Rails 中的 Gemfile 檔案的內容</h1>
+          
+          <div class="byline">
+            <time datetime="2019-09-15">2019.09.15</time>
+            <b></b>
+            10 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a class="sub" href="#%E7%82%BA%E4%BB%80%E9%BA%BC%E8%A6%81%E9%80%99%E9%BA%BC%E9%BA%BB%E7%85%A9-1">
+                    為什麼要這麼麻煩?
+                  </a><a class="sub" href="#%E8%8B%A5%E6%B2%92%E6%9C%89%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6%EF%BC%8C%E6%AF%8F%E6%AC%A1%E9%83%BD%E5%AE%89%E8%A3%9D%E6%9C%80%E6%96%B0%E7%89%88%EF%BC%8C%E5%B0%8E%E8%87%B4%E8%88%8A%E7%89%88%E6%88%96%E6%9F%90%E4%BA%9B-api-%E4%B8%8D%E7%9B%B8%E5%AE%B9%E6%88%96%E7%94%A2%E7%94%9F%E8%A1%9D%E7%AA%81%E6%99%82%EF%BC%8C%E9%80%9A%E5%BE%80%E3%80%8C%E7%9B%B8%E4%BE%9D%E6%80%A7%E5%9C%B0%E7%8D%84%E3%80%8D%E7%9A%84%E6%AD%BB%E4%BA%A1%E4%B9%8B%E8%B0%B7%E5%B0%87%E7%B5%A6%E4%BD%A0%E6%BB%BF%E6%BB%BF%E5%9C%B0%E7%B5%95%E6%9C%9B%E2%80%A6">
+                    若沒有版本控制，每次都安裝最新版，導致舊版或某些 API 不相容或產生衝突時，通往「相依性地獄」的死亡之谷將給你滿滿地絕望…
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <p>建立 Rails 新專案時 (以 5.2.3 為例)，接著開啟專案中「Gemfile」檔案：</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br></pre></td><td class="code"><pre><span class="line">source &apos;https://rubygems.org&apos;</span><br><span class="line">git_source(:github) &#123; |repo| &quot;https://github.com/#&#123;repo&#125;.git&quot; &#125;</span><br><span class="line"></span><br><span class="line">ruby &apos;2.6.3&apos;</span><br><span class="line"></span><br><span class="line"># Bundle edge Rails instead: gem &apos;rails&apos;, github: &apos;rails/rails&apos;</span><br><span class="line">gem &apos;rails&apos;, &apos;~&gt; 5.2.3&apos;</span><br><span class="line"># Use sqlite3 as the database for Active Record</span><br><span class="line">gem &apos;sqlite3&apos;</span><br><span class="line"># Use Puma as the app server</span><br><span class="line">gem &apos;puma&apos;, &apos;~&gt; 3.11&apos;</span><br><span class="line"># Use SCSS for stylesheets</span><br><span class="line">gem &apos;sass-rails&apos;, &apos;~&gt; 5.0&apos;</span><br><span class="line"># Use Uglifier as compressor for JavaScript assets</span><br><span class="line">gem &apos;uglifier&apos;, &apos;&gt;= 1.3.0&apos;</span><br><span class="line"># See https://github.com/rails/execjs#readme for more supported runtimes</span><br><span class="line"># gem &apos;mini_racer&apos;, platforms: :ruby</span><br><span class="line"></span><br><span class="line"># Use CoffeeScript for .coffee assets and views</span><br><span class="line">gem &apos;coffee-rails&apos;, &apos;~&gt; 4.2&apos;</span><br><span class="line"># Turbolinks makes navigating your web application faster. Read more: https://github.com/turbolinks/turbolinks</span><br><span class="line">gem &apos;turbolinks&apos;, &apos;~&gt; 5&apos;</span><br><span class="line"># Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder</span><br><span class="line">gem &apos;jbuilder&apos;, &apos;~&gt; 2.5&apos;</span><br><span class="line"># Use Redis adapter to run Action Cable in production</span><br><span class="line"># gem &apos;redis&apos;, &apos;~&gt; 4.0&apos;</span><br><span class="line"># Use ActiveModel has_secure_password</span><br><span class="line"># gem &apos;bcrypt&apos;, &apos;~&gt; 3.1.7&apos;</span><br><span class="line"></span><br><span class="line"># Use ActiveStorage variant</span><br><span class="line"># gem &apos;mini_magick&apos;, &apos;~&gt; 4.8&apos;</span><br><span class="line"></span><br><span class="line"># Use Capistrano for deployment</span><br><span class="line"># gem &apos;capistrano-rails&apos;, group: :development</span><br><span class="line"></span><br><span class="line"># Reduces boot times through caching; required in config/boot.rb</span><br><span class="line">gem &apos;bootsnap&apos;, &apos;&gt;= 1.1.0&apos;, require: false</span><br><span class="line"></span><br><span class="line">group :development, :test do</span><br><span class="line">  # Call &apos;byebug&apos; anywhere in the code to stop execution and get a debugger console</span><br><span class="line">  gem &apos;byebug&apos;, platforms: [:mri, :mingw, :x64_mingw]</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">group :development do</span><br><span class="line">  # Access an interactive console on exception pages or by calling &apos;console&apos; anywhere in the code.</span><br><span class="line">  gem &apos;web-console&apos;, &apos;&gt;= 3.3.0&apos;</span><br><span class="line">  gem &apos;listen&apos;, &apos;&gt;= 3.0.5&apos;, &apos;&lt; 3.2&apos;</span><br><span class="line">  # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring</span><br><span class="line">  gem &apos;spring&apos;</span><br><span class="line">  gem &apos;spring-watcher-listen&apos;, &apos;~&gt; 2.0.0&apos;</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">group :test do</span><br><span class="line">  # Adds support for Capybara system testing and selenium driver</span><br><span class="line">  gem &apos;capybara&apos;, &apos;&gt;= 2.15&apos;</span><br><span class="line">  gem &apos;selenium-webdriver&apos;</span><br><span class="line">  # Easy installation and use of chromedriver to run system tests with Chrome</span><br><span class="line">  gem &apos;chromedriver-helper&apos;</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line"># Windows does not include zoneinfo files, so bundle the tzinfo-data gem</span><br><span class="line">gem &apos;tzinfo-data&apos;, platforms: [:mingw, :mswin, :x64_mingw, :jruby]</span><br></pre></td></tr></table></figure></p>
+<p><img src="bL5RKaL.png" alt></p>
+<p>會發現第 1–2 行寫著如下：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">source ‘<span class="symbol">https:</span>/<span class="regexp">/rubygems.org'</span></span><br><span class="line"><span class="regexp">git_source(:github) &#123; |repo| “https:/</span><span class="regexp">/github.com/</span><span class="comment">#&#123;repo&#125;.git" &#125;</span></span><br></pre></td></tr></table></figure></p>
+<p>Gemfile 需要至少一個 gem 來源，以 <a href="https://rubygems.org/" target="_blank" rel="noopener">RubyGems</a> 伺服器 URL 格式來說，透過執行產生具有預設 <a href="https://rubygems.org/" target="_blank" rel="noopener">rubygems.org</a> 的 Gemfile <code>bundle init</code>，請使用<code>https</code>以便使用 SSL 驗證與 <a href="https://rubygems.org/" target="_blank" rel="noopener">rubygems.org</a> 的連結。</p>
+<hr>
+<p>往下看，發現下面程式碼起手式大部分為 <code>gem</code> 和 <code>group</code> 開頭：
+先從 <code>gem</code> 開頭介紹每個版本的涵義：</p>
+<p><strong>沒寫版本：</strong></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gem ‘sqlite3’</span><br><span class="line">gem ‘spring’</span><br></pre></td></tr></table></figure></p>
+<p>安裝時選用「最新的穩定版本」，重點在「穩定」而非「最新」。</p>
+<hr>
+<p><strong>有寫版本：</strong></p>
+<p><code>ruby '2.6.3'</code>
+如看到所說，「我要安裝 Ruby 2.6.3 版本」。</p>
+<p><strong>大於等於、小於：</strong></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gem ‘uglifier’, ‘&gt;= <span class="number">1.3</span>.<span class="number">0</span>’</span><br></pre></td></tr></table></figure></p>
+<p>安裝大於等於 1.3.0 版本。</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gem ‘listen’, ‘&gt;= <span class="number">3.0</span>.<span class="number">5</span>’, ‘&lt; <span class="number">3.2</span>’</span><br></pre></td></tr></table></figure></p>
+<p>安裝大於等於 3.0.5 及小於 3.2 的版本。</p>
+<p>差不多</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gem ‘rails’, ‘~&gt; <span class="number">5.2</span>.<span class="number">3</span>’</span><br></pre></td></tr></table></figure></p>
+<p>安裝 5.2.3 以上，但 5.3 以下(不含 5.3)的最新版本。</p>
+<hr>
+<p><strong>放在 group 中：</strong></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">group <span class="symbol">:development</span>, <span class="symbol">:test</span> <span class="keyword">do</span></span><br><span class="line"> (略)</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<p>只在開發(:development)、測試(:test)環境中能使用，像是 spring (可看上篇文章)，網站上線時不需讓使用者看到、用到，就會寫在這裡面。</p>
+<p>只想單獨讓開發(:development)或測試(:test)使用，可各別寫在對應的 group 內喔。</p>
+<hr>
+<p>說到 Gemfile 一定要介紹下 <a href="https://rubygems.org/" target="_blank" rel="noopener">RubyGems</a>，上面提供許多好用的 Gem 套件可供使用，像是<a href="https://rubygems.org/gems/bootstrap" target="_blank" rel="noopener">bootstrap</a>、<a href="https://rubygems.org/gems/faker" target="_blank" rel="noopener">faker</a>、<a href="https://rubygems.org/gems/simple_form" target="_blank" rel="noopener">simple_form</a>、<a href="https://rubygems.org/gems/devise" target="_blank" rel="noopener">devise</a>、<a href="https://rubygems.org/gems/hirb-unicode" target="_blank" rel="noopener">hirb-unicode</a>、<a href="https://rubygems.org/gems/rspec-rails" target="_blank" rel="noopener">rspec-rails</a>、<a href="https://rubygems.org/gems/factory_bot_rails" target="_blank" rel="noopener">factory_bot_rails</a>…等，使用前記得先翻閱文件，會更清楚如何使用</p>
+<hr>
+<p><strong>如何新增 gem 呢?</strong>
+<a href="https://rubygems.org/" target="_blank" rel="noopener">RubyGems</a> 搜尋需要的 gem 並加入 Gemfile 中，接著再終端機輸入</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">bundle install</span><br><span class="line">或</span><br><span class="line">bundle</span><br></pre></td></tr></table></figure></p>
+<p>就能使用囉~ (有些 gem 要將 server 重啟喔，<strong>記得看文件(很重要講三次)</strong>)</p>
+<p>打開看 Gemfile.lock 檔案，會發現目前所有套件的快照檔已被存下來<br>
+未來 bundle 時，會根據快照檔 Gemfile.lock 決定 Gemfile 是否有修改來進行套件更新</p>
+<h3 id="為什麼要這麼麻煩-1"><span id="為什麼要這麼麻煩">為什麼要這麼麻煩?</span></h3>
+<p>不如說這是貼心的代價，以版本 5.2.3 為例，5、2、3 三個數字分別代表主要版號(Major)、次要版號(Minor)、修訂版號(Path)，表示如下：</p>
+<ul>
+<li>主要版號：功能大改，公開的 API 做了不少修正，不一定能向下相容。</li>
+<li>次要版號：加入某些新功能，但不影響其它功能，能向下相容。</li>
+<li>修訂版號：對現有的功能做小幅度修正，可向下相容。</li>
+</ul>
+<h4 id="若沒有版本控制，每次都安裝最新版，導致舊版或某些-api-不相容或產生衝突時，通往「相依性地獄」的死亡之谷將給你滿滿地絕望…"><span id="若沒有版本控制每次都安裝最新版導致舊版或某些-api-不相容或產生衝突時通往相依性地獄的死亡之谷將給你滿滿地絕望">若沒有版本控制，每次都安裝最新版，導致舊版或某些 API 不相容或產生衝突時，通往「相依性地獄」的死亡之谷將給你滿滿地絕望…</span></h4>
+<hr>
+<p>參考：</p>
+<ol>
+<li><a href="https://kaochenlong.com/2016/05/02/gemfile/" target="_blank" rel="noopener">Ruby 語法放大鏡之「在 Gemfile 裡看到版本寫法有好幾款，各是代表什麼意思?」</a></li>
+<li><a href="http://sayaku.github.io/blog/2016/05/05/rubyde-rvm-gem-bundler/" target="_blank" rel="noopener">[筆記]Ruby 的 RVM,GEM,Bundler 是什麼？</a></li>
+<li><a href="https://railsbook.tw/chapters/09-using-gems.html" target="_blank" rel="noopener">[使用套件（Gem）讓開發更有效率]</a></li>
+<li><a href="https://semver.org/lang/zh-TW/" target="_blank" rel="noopener">Bundler</a></li>
+<li><a href="https://semver.org/lang/zh-TW/" target="_blank" rel="noopener">[語意化版本 2.0.0]</a></li>
+</ol>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Rails/">#Rails</a><a href="/tags/gemfile/">#gemfile</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Rails 中的 Gemfile 檔案的內容" data-url="https://riverye.com/2019/09/15/Rails-中的-Gemfile-檔案的內容/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

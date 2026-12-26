@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day09 - 一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date) · 小菜的 Blog</title>
+    <meta name="description" content="此為 Linux 相關的 4-7 篇，有準備情境讓大家可以練習，開始會有組合技的使用技巧 找出符合搜尋條件的訊息 符合條件的下文也顯示 n 行： -A n 符合條件的上文也顯示 n 行： -B n 符合條件的上下各顯示 n 行： -C n 計算符合條件的數量： -c 除了關鍵字以">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/linux-search-encoding/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day09 - 一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date) · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="此為 Linux 相關的 4-7 篇，有準備情境讓大家可以練習，開始會有組合技的使用技巧 找出符合搜尋條件的訊息 符合條件的下文也顯示 n 行： -A n 符合條件的上文也顯示 n 行： -B n 符合條件的上下各顯示 n 行： -C n 計算符合條件的數量： -c 除了關鍵字以">
+    <meta property="og:image" content="https://riverye.com/art/terminal.svg">
+    <meta property="og:url" content="https://riverye.com/posts/linux-search-encoding/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="linux-search-encoding" data-series="ithome-12" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                09 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-12/">
+              Linux 工具與 Rails 開發
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-12-intro/">
+                  <span>01</span>
+                  不免俗一定要來一下的參賽宣言
+                </a><a href="/posts/chrome-screenshots/">
+                  <span>02</span>
+                  Chrome 的小技巧 - 內建截圖功能
+                </a><a href="/posts/chrome-qr-code/">
+                  <span>03</span>
+                  Chrome 的小技巧 - 內建 URL 轉 QRcode
+                </a><a href="/posts/mac-developer-tools/">
+                  <span>04</span>
+                  Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)
+                </a><a href="/posts/mac-shortcuts/">
+                  <span>05</span>
+                  Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+                </a><a href="/posts/linux-command-basics/">
+                  <span>06</span>
+                  一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)
+                </a><a href="/posts/linux-processes-disk/">
+                  <span>07</span>
+                  一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)
+                </a><a href="/posts/linux-text-tools/">
+                  <span>08</span>
+                  一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+                </a><a href="/posts/linux-search-encoding/" aria-current="page">
+                  <span>09</span>
+                  一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)
+                </a><a href="/posts/linux-processes-network/">
+                  <span>10</span>
+                  一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+                </a><a href="/posts/linux-fzf-tldr/">
+                  <span>11</span>
+                  一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)
+                </a><a href="/posts/linux-cowsay-cmatrix/">
+                  <span>12</span>
+                  一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)
+                </a><a href="/posts/git-commands/">
+                  <span>13</span>
+                  一些 Git 指令
+                </a><a href="/posts/ruby-benchmark/">
+                  <span>14</span>
+                  在 Ruby 中使用 Benchmark 比較哪個方法比較快
+                </a><a href="/posts/request-inspection/">
+                  <span>15</span>
+                  如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例
+                </a><a href="/posts/rails-rubocop/">
+                  <span>16</span>
+                  Ruby on Rails 中的風格管理套件 RuboCop
+                </a><a href="/posts/ruby-awesome-print/">
+                  <span>17</span>
+                  Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀
+                </a><a href="/posts/rails-logger/">
+                  <span>18</span>
+                  Ruby on Rails 中的 Logger 紀錄的介紹與應用
+                </a><a href="/posts/rails-rspec/">
+                  <span>19</span>
+                  Ruby on Rails 測試篇 - RSpec
+                </a><a href="/posts/rails-cucumber/">
+                  <span>20</span>
+                  Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+                </a><a href="/posts/rails-n-plus-one/">
+                  <span>21</span>
+                  Ruby on Rails 中常見的 N+1 與解法
+                </a><a href="/posts/rails-race-conditions/">
+                  <span>22</span>
+                  Ruby on Rails 中的 Race Condition
+                </a><a href="/posts/rails-redis/">
+                  <span>23</span>
+                  Ruby on Rails 中的 Redis 的介紹與應用
+                </a><a href="/posts/rails-resque/">
+                  <span>24</span>
+                  Ruby on Rails 中的 Resque 的介紹與應用
+                </a><a href="/posts/rails-sidekiq/">
+                  <span>25</span>
+                  Ruby on Rails 中的 Sidekiq 的介紹與應用
+                </a><a href="/posts/rails-ffmpeg/">
+                  <span>26</span>
+                  Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+                </a><a href="/posts/rails-foreman/">
+                  <span>27</span>
+                  Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+                </a><a href="/posts/rails-slack/">
+                  <span>28</span>
+                  Ruby on Rails 中串 Slack 通知
+                </a><a href="/posts/ruby-struct-openstruct/">
+                  <span>29</span>
+                  Ruby 中的 Struct 與 OpenStruct
+                </a><a href="/posts/ithome-12-retrospective/">
+                  <span>30</span>
+                  不免俗一定要來一下的完賽心得
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-12/">
+                第 12 屆鐵人賽 · Day 09
+              </a>
+          </div>
+          <h1>Day09 - 一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)</h1>
+          
+          <div class="byline">
+            <time datetime="2020-09-14">2020.09.14</time>
+            <b></b>
+            9 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a class="sub" href="#%E6%83%85%E5%A2%83%E7%B7%B4%E7%BF%92-1">
+                    情境練習
+                  </a><a href="#grep-1">
+                    grep
+                  </a><a class="sub" href="#%E5%B9%BE%E5%80%8B%E5%B8%B8%E7%94%A8%E5%8F%83%E6%95%B8%E8%AA%AA%E6%98%8E%EF%BC%9A">
+                    幾個常用參數說明：
+                  </a><a href="#rg-1">
+                    rg
+                  </a><a class="sub" href="#%E5%B9%BE%E5%80%8B%E5%B8%B8%E7%94%A8%E5%8F%83%E6%95%B8%E8%AA%AA%E6%98%8E%EF%BC%9A-1">
+                    幾個常用參數說明：
+                  </a><a href="#luit-1">
+                    luit
+                  </a><a href="#iconv-1">
+                    iconv
+                  </a><a class="sub" href="#%E5%B9%BE%E5%80%8B%E5%B8%B8%E7%94%A8%E5%8F%83%E6%95%B8%E8%AA%AA%E6%98%8E%EF%BC%9A-2">
+                    幾個常用參數說明：
+                  </a><a class="sub" href="#%E4%BB%A5-big5-%E7%B7%A8%E7%A2%BC%E6%AA%94%E6%A1%88%E7%82%BA%E4%BE%8B-1">
+                    以 BIG5 編碼檔案為例
+                  </a><a href="#cal-1">
+                    cal
+                  </a><a class="sub" href="#%E5%B9%BE%E5%80%8B%E5%B8%B8%E7%94%A8%E5%8F%83%E6%95%B8%E8%AA%AA%E6%98%8E%EF%BC%9A-3">
+                    幾個常用參數說明：
+                  </a><a href="#date-1">
+                    date
+                  </a><a class="sub" href="#%E5%B9%BE%E5%80%8B%E5%B8%B8%E7%94%A8%E5%8F%83%E6%95%B8%E8%AA%AA%E6%98%8E%EF%BC%9A-4">
+                    幾個常用參數說明：
+                  </a><a href="#%E7%B8%BD%E6%95%B4%E7%90%86-1">
+                    總整理
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>此為 Linux 相關的 4-7 篇，有準備情境讓大家可以練習，開始會有組合技的使用技巧</p>
+<h4 id="情境練習-1"><span id="情境練習">情境練習</span></h4>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 將以下資訊儲存成 demo.log</span></span><br><span class="line"></span><br><span class="line">INFO [2099-01-11 13:14:40]: order_id: 0001, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-11 14:15:41]: 其它資訊</span><br><span class="line">INFO [2099-01-11 14:18:42]: order_id: 0002, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-12 10:00:10]: order_id: 0003, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-12 10:00:13]: 其它資訊</span><br><span class="line">INFO [2099-01-12 11:22:40]: order_id: ----, message: <span class="string">"建立失敗"</span></span><br><span class="line">INFO [2099-01-15 14:15:40]: order_id: 0004, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-15 23:34:10]: order_id: 0005, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-15 14:15:32]: order_id: 0006, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-15 14:15:33]: 其它資訊</span><br><span class="line">INFO [2099-01-16 14:15:24]: order_id: 0007, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-16 14:15:25]: order_id: ----, message: <span class="string">"建立失敗"</span></span><br><span class="line">INFO [2099-01-16 14:15:29]: order_id: 0008, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-01-16 14:15:30]: 其它資訊</span><br><span class="line">INFO [2099-01-16 14:15:30]: order_id: ----, message: <span class="string">"建立失敗"</span></span><br><span class="line">INFO [2099-12-25 08:15:40]: order_id: 0009, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-12-25 09:15:40]: 其它資訊</span><br><span class="line">INFO [2099-12-25 10:15:40]: order_id: 0010, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-12-25 11:15:40]: order_id: 0011, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-12-25 11:15:40]: order_id: 0012, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-12-25 15:15:40]: 其它資訊</span><br><span class="line">INFO [2099-12-25 16:15:40]: order_id: ----, message: <span class="string">"建立失敗"</span></span><br><span class="line">INFO [2099-12-25 17:15:40]: order_id: 0013, message: <span class="string">"建立成功"</span></span><br><span class="line">INFO [2099-12-25 20:15:40]: 其它資訊</span><br></pre></td></tr></table></figure></p>
+<h2 id="grep-1"><span id="grep">grep</span></h2>
+<p>找出符合搜尋條件的訊息<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 關鍵字 路徑</span></span><br><span class="line">grep search_pattern path</span><br><span class="line"></span><br><span class="line"><span class="comment"># 找出正在運行中的程式，關鍵字為 line</span></span><br><span class="line">ps aux | grep line</span><br><span class="line"></span><br><span class="line"><span class="comment"># 符合條件的下文也顯示 6 行</span></span><br><span class="line">grep -A 6 <span class="string">"0007"</span> demo.log</span><br><span class="line"></span><br><span class="line"><span class="comment"># 符合條件的上文也顯示 3 行</span></span><br><span class="line">grep -B 3 <span class="string">"0007"</span> demo.log</span><br><span class="line"></span><br><span class="line"><span class="comment"># 符合條件的下下各顯示 5 行</span></span><br><span class="line">grep -C 5 <span class="string">"成功"</span> demo.log</span><br><span class="line"></span><br><span class="line"><span class="comment"># 計算關鍵字出現的次數</span></span><br><span class="line">grep -c <span class="string">"成功"</span> demo.log</span><br><span class="line"></span><br><span class="line"><span class="comment"># 過濾除了關鍵字的訊息</span></span><br><span class="line">grep -v <span class="string">"其它"</span> demo.log</span><br><span class="line"></span><br><span class="line"><span class="comment"># 找出符合 A or B 關鍵字的訊息</span></span><br><span class="line">grep -E <span class="string">"2099|成功"</span> demo.log</span><br><span class="line">grep -E <span class="string">'2099|成功'</span> demo.log</span><br><span class="line">grep <span class="string">'2099\|成功'</span> demo.log</span><br><span class="line"></span><br><span class="line"><span class="comment"># 找出符合 A and B 的關鍵字訊息</span></span><br><span class="line">grep <span class="string">"2099"</span> demo.log | grep 成功</span><br><span class="line"></span><br><span class="line"><span class="comment"># 找出 2099-01-16 建立成功的訂單數量</span></span><br><span class="line"><span class="comment"># 方法1</span></span><br><span class="line">grep <span class="string">'2099-01-16'</span> demo.log | grep -c 建立成功</span><br><span class="line"><span class="comment"># 方法2</span></span><br><span class="line">grep <span class="string">'2099-01-16'</span> demo.log | grep 建立成功 | wc -l</span><br><span class="line"><span class="comment"># 方法3</span></span><br><span class="line">grep <span class="string">'2099-01-16'</span> demo.log | grep -v -c <span class="string">'建立失敗\|其它資訊'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 找出 2099-01-16 建立成功的資訊，並反轉印出</span></span><br><span class="line">grep <span class="string">'2099-01-16'</span> demo.log | grep 建立成功 | tac</span><br></pre></td></tr></table></figure></p>
+<h4 id="幾個常用參數說明："><span id="幾個常用參數說明">幾個常用參數說明：</span></h4>
+<p>符合條件的下文也顯示 n 行： <code>-A n</code><br>
+符合條件的上文也顯示 n 行： <code>-B n</code><br>
+符合條件的上下各顯示 n 行： <code>-C n</code><br>
+計算符合條件的數量： <code>-c</code><br>
+除了關鍵字以外的訊息，其它全顯示： <code>-v</code><br>
+用正規表示式搜尋 (regexp)： <code>-E</code></p>
+<h2 id="rg-1"><span id="rg">rg</span></h2>
+<p>全名為 ripgrep ，為 <code>grep</code> 加強版，<br>
+用起來手感與 <code>grep</code> 差不多，搜尋速度更快，個人習慣以 <code>rg</code> 取代 <code>grep</code></p>
+<p>備註: 需另外安裝 <a href="https://github.com/BurntSushi/ripgrep" target="_blank" rel="noopener">官方網站</a><br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># MacOS、Linux 原生不支援這指令</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># MacOS 安裝指令</span></span><br><span class="line">brew install ripgrep</span><br><span class="line"></span><br><span class="line">rg 建立成功</span><br><span class="line">rg -uu 建立成功</span><br><span class="line">rg -C 7 建立失敗</span><br><span class="line">rg <span class="string">'2099|成功'</span> demo.log</span><br><span class="line">rg <span class="string">"2099"</span> demo.log | rg 成功</span><br><span class="line">rg -t <span class="built_in">log</span> 成功</span><br><span class="line"></span><br><span class="line">rg -z <span class="string">"成功"</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="幾個常用參數說明：-1"><span id="幾個常用參數說明">幾個常用參數說明：</span></h4>
+<p>符合條件的下文也顯示 n 行： <code>-A n</code><br>
+符合條件的上文也顯示 n 行： <code>-B n</code><br>
+符合條件的上下各顯示 n 行： <code>-C n</code><br>
+計算符合條件的數量： <code>-c</code><br>
+除了關鍵字以外的訊息，其它全顯示： <code>-v</code><br>
+隱藏檔案及 <code>.gitignore</code> 檔也一併搜尋： <code>-uu</code><br>
+針對特定副檔名搜尋： <code>-t type</code><br>
+壓縮檔也一併搜尋： <code>-z</code> (支援格式 gzip、bzip2、xz、LZ4、LZMA、Brotli、Zstd)</p>
+<p>(謎之聲，習慣在終端機直接輸入 <code>rg 關鍵字</code>，快速找該目錄底下所有符合條件的檔案及內容</p>
+<h2 id="luit-1"><span id="luit">luit</span></h2>
+<p>將文件編碼轉換成另一種格式<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># MacOS 原生不支援這指令</span></span><br><span class="line"><span class="comment"># Ubuntu 有支援</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># MacOS 安裝指令</span></span><br><span class="line">brew install luit</span><br><span class="line"></span><br><span class="line"><span class="comment"># 範例</span></span><br><span class="line">luit -encoding big5 cat demo.txt</span><br><span class="line">luit -encoding big5 rg <span class="string">'訂單'</span> demo.txt</span><br></pre></td></tr></table></figure></p>
+<h2 id="iconv-1"><span id="iconv">iconv</span></h2>
+<p>多種國際編碼格式之間進行文字內碼的轉換<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">iconv -l</span><br><span class="line"></span><br><span class="line"><span class="comment"># 範例</span></span><br><span class="line">cat order_info.txt | iconv -f big5</span><br><span class="line">iconv -f UTF-16 demo.log &gt; hello.log</span><br></pre></td></tr></table></figure></p>
+<h4 id="幾個常用參數說明：-2"><span id="幾個常用參數說明">幾個常用參數說明：</span></h4>
+<p>顯示所有支援的編碼格式： <code>-l</code><br>
+將檔案進行編碼轉檔後，另存新檔案： <code>-f from_encoding input_file &gt; output_file</code></p>
+<h4 id="以-big5-編碼檔案為例-1"><span id="以-big5-編碼檔案為例">以 BIG5 編碼檔案為例</span></h4>
+<p><img src="akmeLJ3.png" alt></p>
+<h2 id="cal-1"><span id="cal">cal</span></h2>
+<p>顯示行事曆資訊<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">cal</span><br><span class="line">cal -3</span><br><span class="line">cal -m 12</span><br><span class="line">cal -y 2012</span><br><span class="line">cal 1 2012</span><br></pre></td></tr></table></figure></p>
+<h4 id="幾個常用參數說明：-3"><span id="幾個常用參數說明">幾個常用參數說明：</span></h4>
+<p>顯示當月的前後一個月： <code>-3</code><br>
+顯示當年指定月份 (month 為 1-12)： <code>-m month</code><br>
+顯示指定年份月曆 (year 為 1..9999)： <code>-y year</code><br>
+顯示特定月份日曆 (參數範圍如上)： <code>month year</code></p>
+<h2 id="date-1"><span id="date">date</span></h2>
+<p>顯示系統日期時間資訊<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">date</span><br><span class="line">date +%s</span><br><span class="line">date -r 1598937256</span><br></pre></td></tr></table></figure></p>
+<h4 id="幾個常用參數說明：-4"><span id="幾個常用參數說明">幾個常用參數說明：</span></h4>
+<p>將當下時間轉成 Unix timestamp： <code>+%s</code><br>
+將 Unix timestamp 轉成人類看得懂的： <code>-r timestamp</code></p>
+<h2 id="總整理-1"><span id="總整理">總整理</span></h2>
+<table>
+<thead>
+<tr>
+<th>MacOS / Linux 指令</th>
+<th>說明</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>grep</td>
+<td>找出符合搜尋條件的訊息</td>
+<td><code>rails routes | grep admin</code></td>
+</tr>
+<tr>
+<td>rg</td>
+<td><code>grep</code> 加強版</td>
+<td><code>rg 訂單名稱</code></td>
+</tr>
+<tr>
+<td>luit</td>
+<td>將文件編碼轉換成另一種格式</td>
+<td><code>luit -encoding big5 cat demo.txt</code></td>
+</tr>
+<tr>
+<td>iconv</td>
+<td>多種國際編碼格式之間進行文字內碼的轉換</td>
+<td><code>cat order_info.txt | iconv -f big5</code></td>
+</tr>
+<tr>
+<td>cal</td>
+<td>顯示行事曆資訊</td>
+<td><code>cal -m 7</code></td>
+</tr>
+<tr>
+<td>date</td>
+<td>顯示系統日期時間資訊</td>
+<td><code>date</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>這篇花蠻多時間在想情境及準備假資料，透過範例，能更快上手並學會組合技，<br>
+若覺得受用歡迎在下方留言或交流喔</p>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10236391" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10236391</a><br>
+medium 文章連結：<a href="https://link.medium.com/YFjvigcCK9" target="_blank" rel="noopener">https://link.medium.com/YFjvigcCK9</a><br>
+本文同步發布於 <a href="https://riverye.com/2020/09/14/Day09-%E4%B8%80%E4%BA%9B%E5%B8%B8%E7%94%A8-Linux-%E6%8C%87%E4%BB%A4-4-7-grep%E3%80%81rg%E3%80%81luit%E3%80%81iconv%E3%80%81cal%E3%80%81date/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/12th鐵人賽/">#12th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/linux-text-tools/">
+                <small>← 上一篇</small>
+                Day08 - 一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+              </a>
+            <a class="next" href="/posts/linux-processes-network/">
+                <small>下一篇 →</small>
+                Day10 - 一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day09 - 一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)" data-url="https://riverye.com/2020/09/14/Day09-一些常用-Linux-指令-4-7-grep、rg、luit、iconv、cal、date/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

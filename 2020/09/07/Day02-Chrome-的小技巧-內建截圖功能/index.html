@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day02 - Chrome 的小技巧 - 內建截圖功能 · 小菜的 Blog</title>
+    <meta name="description" content="Chrome 是許多人電腦必裝的瀏覽器之一，自今年微軟 (Microsoft) 宣佈 Internet Explorer (以下簡稱 IE) 最後支援時間 (2021年8月17日) 後，可以聽到許多工程師的歡呼，在寫這段時，有特地到微軟官方網站查詢生命週期，發現還查不到結束日期，">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/chrome-screenshots/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day02 - Chrome 的小技巧 - 內建截圖功能 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="Chrome 是許多人電腦必裝的瀏覽器之一，自今年微軟 (Microsoft) 宣佈 Internet Explorer (以下簡稱 IE) 最後支援時間 (2021年8月17日) 後，可以聽到許多工程師的歡呼，在寫這段時，有特地到微軟官方網站查詢生命週期，發現還查不到結束日期，">
+    <meta property="og:image" content="https://riverye.com/art/terminal.svg">
+    <meta property="og:url" content="https://riverye.com/posts/chrome-screenshots/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="chrome-screenshots" data-series="ithome-12" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                02 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-12/">
+              Linux 工具與 Rails 開發
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-12-intro/">
+                  <span>01</span>
+                  不免俗一定要來一下的參賽宣言
+                </a><a href="/posts/chrome-screenshots/" aria-current="page">
+                  <span>02</span>
+                  Chrome 的小技巧 - 內建截圖功能
+                </a><a href="/posts/chrome-qr-code/">
+                  <span>03</span>
+                  Chrome 的小技巧 - 內建 URL 轉 QRcode
+                </a><a href="/posts/mac-developer-tools/">
+                  <span>04</span>
+                  Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)
+                </a><a href="/posts/mac-shortcuts/">
+                  <span>05</span>
+                  Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+                </a><a href="/posts/linux-command-basics/">
+                  <span>06</span>
+                  一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)
+                </a><a href="/posts/linux-processes-disk/">
+                  <span>07</span>
+                  一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)
+                </a><a href="/posts/linux-text-tools/">
+                  <span>08</span>
+                  一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+                </a><a href="/posts/linux-search-encoding/">
+                  <span>09</span>
+                  一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)
+                </a><a href="/posts/linux-processes-network/">
+                  <span>10</span>
+                  一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+                </a><a href="/posts/linux-fzf-tldr/">
+                  <span>11</span>
+                  一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)
+                </a><a href="/posts/linux-cowsay-cmatrix/">
+                  <span>12</span>
+                  一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)
+                </a><a href="/posts/git-commands/">
+                  <span>13</span>
+                  一些 Git 指令
+                </a><a href="/posts/ruby-benchmark/">
+                  <span>14</span>
+                  在 Ruby 中使用 Benchmark 比較哪個方法比較快
+                </a><a href="/posts/request-inspection/">
+                  <span>15</span>
+                  如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例
+                </a><a href="/posts/rails-rubocop/">
+                  <span>16</span>
+                  Ruby on Rails 中的風格管理套件 RuboCop
+                </a><a href="/posts/ruby-awesome-print/">
+                  <span>17</span>
+                  Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀
+                </a><a href="/posts/rails-logger/">
+                  <span>18</span>
+                  Ruby on Rails 中的 Logger 紀錄的介紹與應用
+                </a><a href="/posts/rails-rspec/">
+                  <span>19</span>
+                  Ruby on Rails 測試篇 - RSpec
+                </a><a href="/posts/rails-cucumber/">
+                  <span>20</span>
+                  Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+                </a><a href="/posts/rails-n-plus-one/">
+                  <span>21</span>
+                  Ruby on Rails 中常見的 N+1 與解法
+                </a><a href="/posts/rails-race-conditions/">
+                  <span>22</span>
+                  Ruby on Rails 中的 Race Condition
+                </a><a href="/posts/rails-redis/">
+                  <span>23</span>
+                  Ruby on Rails 中的 Redis 的介紹與應用
+                </a><a href="/posts/rails-resque/">
+                  <span>24</span>
+                  Ruby on Rails 中的 Resque 的介紹與應用
+                </a><a href="/posts/rails-sidekiq/">
+                  <span>25</span>
+                  Ruby on Rails 中的 Sidekiq 的介紹與應用
+                </a><a href="/posts/rails-ffmpeg/">
+                  <span>26</span>
+                  Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+                </a><a href="/posts/rails-foreman/">
+                  <span>27</span>
+                  Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+                </a><a href="/posts/rails-slack/">
+                  <span>28</span>
+                  Ruby on Rails 中串 Slack 通知
+                </a><a href="/posts/ruby-struct-openstruct/">
+                  <span>29</span>
+                  Ruby 中的 Struct 與 OpenStruct
+                </a><a href="/posts/ithome-12-retrospective/">
+                  <span>30</span>
+                  不免俗一定要來一下的完賽心得
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-12/">
+                第 12 屆鐵人賽 · Day 02
+              </a>
+          </div>
+          <h1>Day02 - Chrome 的小技巧 - 內建截圖功能</h1>
+          
+          <div class="byline">
+            <time datetime="2020-09-07">2020.09.07</time>
+            <b></b>
+            4 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#full-page-screenshots">
+                    Full-page screenshots
+                  </a><a href="#%E4%BD%BF%E7%94%A8%E6%AD%A5%E9%A9%9F-1">
+                    使用步驟
+                  </a><a href="#%E8%AA%AA%E6%98%8E-1">
+                    說明
+                  </a><a class="sub" href="#capture-area-screenshot%EF%BC%9A%E6%8C%87%E5%AE%9A%E7%89%B9%E5%AE%9A%E5%8D%80%E5%9F%9F">
+                    Capture area screenshot：指定特定區域
+                  </a><a class="sub" href="#capture-screenshot%EF%BC%9A%E5%83%85%E6%88%AA%E5%9C%96%E6%89%80%E7%9C%8B%E5%88%B0%E7%9A%84%E5%8D%80%E5%9F%9F">
+                    Capture screenshot：僅截圖所看到的區域
+                  </a><a class="sub" href="#capture-full-size-screenshot%EF%BC%9A%E6%95%B4%E5%80%8B%E7%B6%B2%E9%A0%81">
+                    Capture full size screenshot：整個網頁
+                  </a><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a><a href="#%E5%90%8C%E5%A0%B4%E5%8A%A0%E7%A2%BC">
+                    同場加碼
+                  </a><a href="#windows-10-%E6%88%AA%E5%9C%96%E5%BF%AB%E6%8D%B7%E9%8D%B5%EF%BC%9A">
+                    Windows 10 截圖快捷鍵：
+                  </a><a href="#windows-10-%E5%85%A7%E5%BB%BA%E6%88%AA%E5%9C%96%E8%BB%9F%E9%AB%94%EF%BC%9A">
+                    Windows 10 內建截圖軟體：
+                  </a><a href="#windows-%E6%8E%A8%E8%96%A6%E6%88%AA%E5%9C%96%E8%BB%9F%E9%AB%94%EF%BC%9A">
+                    Windows 推薦截圖軟體：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Apicpick">
+                    軟體名稱：PicPick
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E6%94%AF%E6%8F%B4%E5%85%A8%E8%9E%A2%E5%B9%95%E3%80%81%E4%BD%BF%E7%94%A8%E4%B8%AD%E8%A6%96%E7%AA%97%E3%80%81%E6%8D%B2%E5%8B%95%E8%A6%96%E7%AA%97%E3%80%81%E5%9B%BA%E5%AE%9A%E5%8D%80%E5%9F%9F%E3%80%81%E6%89%8B%E7%B9%AA%E5%8D%80%E5%9F%9F-%E7%AD%89%E5%90%84%E7%A8%AE%E6%A8%A1%E5%BC%8F%EF%BC%8C%E5%8A%A0%E4%B8%8A%E5%85%A7%E5%BB%BA%E5%BC%B7%E5%A4%A7%E3%80%8C%E5%9C%96%E7%89%87%E7%B7%A8%E8%BC%AF%E5%99%A8%E3%80%8D%E5%8A%9F%E8%83%BD%EF%BC%8C%E5%8F%88%E6%9C%89%E5%85%8D%E5%AE%89%E8%A3%9D%E7%89%88%EF%BC%8C%E9%9D%9E%E5%B8%B8%E5%A5%BD">
+                    軟體說明：支援全螢幕、使用中視窗、捲動視窗、固定區域、手繪區域...等各種模式，加上內建強大「圖片編輯器」功能，又有免安裝版，非常好用。
+                  </a><a href="#macos-%E6%88%AA%E5%9C%96%E5%BF%AB%E6%8D%B7%E9%8D%B5%EF%BC%9A">
+                    macOS 截圖快捷鍵：
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>Chrome 是許多人電腦必裝的瀏覽器之一，自今年微軟 (Microsoft) 宣佈 Internet Explorer (以下簡稱 IE) 最後支援時間 (2021年8月17日) 後，可以聽到許多工程師的歡呼，在寫這段時，有特地到微軟官方網站查詢<a href="https://docs.microsoft.com/zh-tw/lifecycle/products/?terms=Internet%20Explore" target="_blank" rel="noopener">生命週期</a>，發現還查不到結束日期，查詢結果截圖如下：</p>
+<p><img src="XSy3V8X.png" alt></p>
+<p>但類似的報導網路垂手可得，反而在自家網頁還看不到，同時也驗證了以下這張梗圖：</p>
+<p><img src="m87Ge3T.png" alt>
+(圖片出處: <a href="https://www.facebook.com/kaobei.engineer/photos/a.147822669212056/635338400460478" target="_blank" rel="noopener">純靠北工程師</a>)</p>
+<p>以上博君一笑</p>
+<hr>
+<h1><span id="full-page-screenshots">Full-page screenshots</span></h1>
+<p>隨著 Chrome 越來越強大 <s>(記憶體也越吃越多</s><br>
+內建的功能也很實用，像是內建網頁截圖功能<br>
+早在 Chrome 59 版開始，便支援 Full-page screenshots</p>
+<h2 id="使用步驟-1"><span id="使用步驟">使用步驟</span></h2>
+<ol>
+<li>用 Chrome 開啟想要截圖的網頁 (以 <a href="https://riverye.com/">https://riverye.com/</a> 為例)</li>
+<li>鍵盤 <code>F12</code> 開啟開發者工具<br>
+Windows 用戶： 或 <code>Ctrl + Shift + c</code><br>
+Mac 用戶： 或 <code>(Cmd）鍵 ⌘ + Shift 鍵 ⇧ + c</code></li>
+<li>接著輸入<br>
+Windows 用戶: <code>Ctrl + Shift + p</code><br>
+Mac 用戶: <code>(Cmd）鍵 ⌘ + Shift 鍵 ⇧ + p</code></li>
+</ol>
+<p><img src="kEwBSmJ.png" alt></p>
+<p>另一種截圖方式</p>
+<p><img src="busdk1b.png" alt></p>
+<h2 id="說明-1"><span id="說明">說明</span></h2>
+<h3 id="capture-area-screenshot：指定特定區域"><span id="capture-area-screenshot指定特定區域">Capture area screenshot：指定特定區域</span></h3>
+<h3 id="capture-screenshot：僅截圖所看到的區域"><span id="capture-screenshot僅截圖所看到的區域">Capture screenshot：僅截圖所看到的區域</span></h3>
+<h3 id="capture-full-size-screenshot：整個網頁"><span id="capture-full-size-screenshot整個網頁">Capture full size screenshot：整個網頁</span></h3>
+<h2 id="參考資料-1"><span id="參考資料">參考資料</span></h2>
+<p><a href="https://youtu.be/r_6_9eFPhxI" target="_blank" rel="noopener">官方教學操作影片 Full-Page Screenshots (Chrome 59)</a></p>
+<hr>
+<h1><span id="同場加碼">同場加碼</span></h1>
+<h2 id="windows-10-截圖快捷鍵："><span id="windows-10-截圖快捷鍵">Windows 10 截圖快捷鍵：</span></h2>
+<p>全螢幕截圖： <code>PrintScreen</code><br>
+視窗截圖： <code>Alt + PrintScreen</code> (接著開啟小畫家，<code>Ctrl + v</code> 即可貼上)<br>
+特定區域截圖： <code>Win + Shift + s</code></p>
+<p>註：<code>PrintScreen</code>、<code>Alt</code>、<code>Win</code>...等皆是鍵盤上的快捷鍵</p>
+<h2 id="windows-10-內建截圖軟體："><span id="windows-10-內建截圖軟體">Windows 10 內建截圖軟體：</span></h2>
+<ol>
+<li>
+<p>本人使用的 Windows 10 版本為 1909 (OS 組建 18363.1016)<br>
+<img src="RUpinJm.png" alt></p>
+</li>
+<li>
+<p>在工具列左下角點「開始」(Windows 圖案)，接著搜尋「剪取」可以找到兩套內建的軟體，分別是「<a href="https://support.microsoft.com/zh-tw/help/13776/windows-10-use-snipping-tool-to-capture-screenshots" target="_blank" rel="noopener">剪取工具</a>」與「<a href="https://www.microsoft.com/zh-tw/p/%E5%89%AA%E5%8F%96%E8%88%87%E7%B9%AA%E5%9C%96/9mz95kl8mr0l/" target="_blank" rel="noopener">剪取與繪圖</a>」。<br>
+<img src="bvTmgLE.png" alt></p>
+</li>
+</ol>
+<h2 id="windows-推薦截圖軟體："><span id="windows-推薦截圖軟體">Windows 推薦截圖軟體：</span></h2>
+<h4 id="軟體名稱：picpick"><span id="軟體名稱picpick">軟體名稱：PicPick</span></h4>
+<h4 id="軟體說明：支援全螢幕、使用中視窗、捲動視窗、固定區域、手繪區域-等各種模式，加上內建強大「圖片編輯器」功能，又有免安裝版，非常好"><span id="軟體說明支援全螢幕-使用中視窗-捲動視窗-固定區域-手繪區域等各種模式加上內建強大圖片編輯器功能又有免安裝版非常好用">軟體說明：支援全螢幕、使用中視窗、捲動視窗、固定區域、手繪區域...等各種模式，加上內建強大「圖片編輯器」功能，又有免安裝版，非常好用。</span></h4>
+<p>PicPick  程式選項：<br>
+<img src="FSOTqXE.jpg" alt></p>
+<p>PicPick 圖片編輯器：<br>
+<img src="B8rVhUb.jpg" alt></p>
+<h2 id="macos-截圖快捷鍵："><span id="macos-截圖快捷鍵">macOS 截圖快捷鍵：</span></h2>
+<p>全螢幕截圖：<code>(Cmd）鍵 ⌘</code> + <code>Shift 鍵 ⇧</code> + <code>數字 3</code><br>
+指定區域截圖：<code>(Cmd）鍵 ⌘</code> + <code>Shift 鍵 ⇧</code> + <code>數字 4</code><br>
+固定區域截圖： <code>(Cmd）鍵 ⌘</code> + <code>Shift 鍵 ⇧</code> + <code>數字 5</code><br>
+視窗截圖(有陰影)：</p>
+<ol>
+<li>先按 <code>(Cmd）鍵 ⌘</code> + <code>Shift 鍵 ⇧</code> + <code>數字 4</code>，然後放開</li>
+<li>接著再按 <code>空白鍵</code> 一下，然後放開</li>
+<li>點選想截圖的視窗</li>
+</ol>
+<p>視窗截圖(無陰影)：</p>
+<ol>
+<li>先按 <code>(Cmd）鍵 ⌘</code> + <code>Shift 鍵 ⇧</code> + <code>數字 4</code>，然後放開</li>
+<li>接著再按 <code>空白鍵</code> 一下，然後放開</li>
+<li>按著 <code>Option（或 Alt）鍵 ⌥</code> 不放</li>
+<li>同時點選想截圖的視窗</li>
+</ol>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>同時記錄 Windows 和 Mac 的操作方式，花比預期還長一點的時間寫此文，希望能幫助到看到的人</p>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10234563" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10234563</a><br>
+medium 文章連結：<a href="https://link.medium.com/oZb6FTK0y9" target="_blank" rel="noopener">https://link.medium.com/oZb6FTK0y9</a><br>
+本文同步發布於 <a href="https://riverye.com/2020/09/07/Day02-Chrome-%E7%9A%84%E5%B0%8F%E6%8A%80%E5%B7%A7-%E5%85%A7%E5%BB%BA%E6%88%AA%E5%9C%96%E5%8A%9F%E8%83%BD/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/12th鐵人賽/">#12th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/ithome-12-intro/">
+                <small>← 上一篇</small>
+                Day01 - 不免俗一定要來一下的參賽宣言
+              </a>
+            <a class="next" href="/posts/chrome-qr-code/">
+                <small>下一篇 →</small>
+                Day03 - Chrome 的小技巧 - 內建 URL 轉 QRcode
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day02 - Chrome 的小技巧 - 內建截圖功能" data-url="https://riverye.com/2020/09/07/Day02-Chrome-的小技巧-內建截圖功能/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

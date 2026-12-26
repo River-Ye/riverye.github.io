@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>如何在 Ubuntu Server 用 mailcow 建置郵件伺服器 · 小菜的 Blog</title>
+    <meta name="description" content="這篇是紀錄如何自行架設郵件伺服器 (Mail Server) 的過程，使用開源的 mailcow 建置 當初在找開源的 Email 軟體時，主要是比較 mailcow 和 Roundcube 這兩套， 需求為: 因此選擇以 mailcow 作為首選 若想要比較不同 Email 的">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/mailcow-ubuntu/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="如何在 Ubuntu Server 用 mailcow 建置郵件伺服器 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="這篇是紀錄如何自行架設郵件伺服器 (Mail Server) 的過程，使用開源的 mailcow 建置 當初在找開源的 Email 軟體時，主要是比較 mailcow 和 Roundcube 這兩套， 需求為: 因此選擇以 mailcow 作為首選 若想要比較不同 Email 的">
+    <meta property="og:image" content="https://riverye.com/art/mail.svg">
+    <meta property="og:url" content="https://riverye.com/posts/mailcow-ubuntu/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="mailcow-ubuntu" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/tags/Ubuntu/">Ubuntu</a>
+          </div>
+          <h1>如何在 Ubuntu Server 用 mailcow 建置郵件伺服器</h1>
+          
+          <div class="byline">
+            <time datetime="2023-08-15">2023.08.15</time>
+            <b></b>
+            21 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E8%AA%AA%E6%98%8E-1">
+                    說明
+                  </a><a href="#%E5%AE%89%E8%A3%9D%E6%AD%A5%E9%A9%9F-1">
+                    安裝步驟
+                  </a><a class="sub" href="#1-%E8%A8%AD%E5%AE%9A-dns-1">
+                    1. 設定 DNS
+                  </a><a class="sub" href="#2-%E5%AE%89%E8%A3%9D-docker-1">
+                    2. 安裝 Docker
+                  </a><a class="sub" href="#3-%E4%B8%8B%E8%BC%89-mailcow-1">
+                    3. 下載 mailcow
+                  </a><a class="sub" href="#4-%E8%A8%AD%E5%AE%9A-mailcow-%E7%9A%84-generate_config-sh-%E5%92%8C-mailcow-conf">
+                    4. 設定 mailcow 的 generate_config.sh 和 mailcow.conf
+                  </a><a class="sub" href="#4-1-%E8%A8%AD%E5%AE%9A-generate_config-sh">
+                    4-1. 設定 generate_config.sh
+                  </a><a class="sub" href="#4-2-%E8%A8%AD%E5%AE%9A-mailcow-conf">
+                    4-2. 設定 mailcow.conf
+                  </a><a class="sub" href="#5-%E5%95%9F%E5%8B%95%E6%9C%8D%E5%8B%99-1">
+                    5. 啟動服務
+                  </a><a class="sub" href="#5-1-%E6%9C%8D%E5%8B%99%E5%95%9F%E5%8B%95%E5%A4%B1%E6%95%97-1">
+                    5-1. 服務啟動失敗
+                  </a><a class="sub" href="#5-1-%E6%9C%8D%E5%8B%99%E5%95%9F%E5%8B%95%E6%88%90%E5%8A%9F-1">
+                    5-1. 服務啟動成功
+                  </a><a class="sub" href="#6-%E6%96%B0%E5%A2%9E%E5%9F%9F%E5%90%8D-1">
+                    6. 新增域名
+                  </a><a class="sub" href="#7-dns-%E8%A8%AD%E5%AE%9A-1">
+                    7. DNS 設定
+                  </a><a class="sub" href="#8-%E6%96%B0%E5%A2%9E%E4%BF%A1%E7%AE%B1%E5%8F%8A%E6%B8%AC%E8%A9%A6%E5%AF%84%E4%BF%A1-1">
+                    8. 新增信箱及測試寄信
+                  </a><a href="#%E5%A6%82%E4%BD%95%E7%B6%81%E5%AE%9A-outlook-1">
+                    如何綁定 Outlook
+                  </a><a href="#qa-1">
+                    QA.
+                  </a><a class="sub" href="#qa1-%E4%BD%BF%E7%94%A8%E3%80%8Chinet%E9%9D%9E%E5%9B%BA%E5%AE%9A%E5%88%B6%E5%9B%BA%E5%AE%9Aip%E3%80%8D%EF%BC%8C%E4%B8%A6%E9%9D%9E%E3%80%8C%E5%9B%BA%E5%AE%9A%E5%88%B6%E3%80%8D%E4%B9%9F%E5%8F%AF%E4%BB%A5%E8%87%AA%E8%A1%8C%E6%9E%B6%E8%A8%AD%E5%97%8E">
+                    QA1. 使用「HiNet非固定制固定IP」，並非「固定制」也可以自行架設嗎?
+                  </a><a class="sub" href="#qa2-%E5%A6%82%E4%BD%95%E8%AE%93%E8%BC%B8%E5%85%A5%E7%9A%84%E7%B6%B2%E5%9D%80%EF%BC%8C%E9%80%A3%E5%88%B0%E5%B0%8D%E6%87%89%E7%9A%84%E9%9B%BB%E8%85%A6">
+                    QA2. 如何讓輸入的網址，連到對應的電腦
+                  </a><a class="sub" href="#asus-%E7%9A%84%E8%A8%AD%E5%AE%9A%E7%AF%84%E4%BE%8B-1">
+                    ASUS 的設定範例
+                  </a><a class="sub" href="#fortinet-fortigate-%E7%9A%84%E8%A8%AD%E5%AE%9A%E7%AF%84%E4%BE%8B-1">
+                    Fortinet FortiGate 的設定範例
+                  </a><a class="sub" href="#qa3-%E8%B7%AF%E7%94%B1%E5%99%A8%E5%B7%B2%E7%B6%93%E5%B0%87-80-%E6%88%96-443-port-%E5%9F%A0-%E7%94%A8%E5%81%9A%E5%85%B6%E4%BB%96%E7%94%A8%E9%80%94%EF%BC%8C%E8%A9%B2%E6%80%8E%E9%BA%BC%E8%BE%A6%EF%BC%9F">
+                    QA3. 路由器已經將 80 或 443 port (埠) 用做其他用途，該怎麼辦？
+                  </a><a class="sub" href="#qa4-%E5%A6%82%E4%BD%95%E7%9C%8B%E6%9F%90-port-%E7%9A%84%E6%B5%81%E9%87%8F%E7%B4%80%E9%8C%84-1">
+                    QA4. 如何看某 port 的流量紀錄?
+                  </a><a class="sub" href="#qa5-%E5%A6%82%E4%BD%95%E5%B0%87-mailcow-%E6%9B%B4%E6%96%B0%E5%88%B0%E6%9C%80%E6%96%B0-1">
+                    QA5. 如何將 mailcow 更新到最新?
+                  </a><a class="sub" href="#qa6-%E5%A6%82%E4%BD%95%E9%81%BF%E5%85%8D%E6%9C%89%E4%BA%BA%E6%83%A1%E6%84%8F%E6%83%B3%E8%A6%81%E5%98%97%E8%A9%A6%E7%99%BB%E5%85%A5%E5%BE%8C%E5%8F%B0-1">
+                    QA6. 如何避免有人惡意想要嘗試登入後台?
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a><a href="#%E5%8F%83%E8%80%83%E6%96%87%E4%BB%B6-1">
+                    參考文件
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>這篇是紀錄如何自行架設郵件伺服器 (Mail Server) 的過程，使用開源的 mailcow 建置</p>
+<h2 id="說明-1"><span id="說明">說明</span></h2>
+<p>當初在找開源的 Email 軟體時，主要是比較 <a href="https://mailcow.email/" target="_blank" rel="noopener">mailcow</a> 和 <a href="https://roundcube.net/" target="_blank" rel="noopener">Roundcube</a> 這兩套，<br>
+需求為:</p>
+<ol>
+<li>收發信</li>
+<li>有 WebMail 介面</li>
+<li>方便管理所有 Email 的介面</li>
+<li>權限管理功能</li>
+<li>有 API 可以打</li>
+<li>容易建置</li>
+<li>容易升級</li>
+<li>開源專案有持續地維護</li>
+</ol>
+<p>因此選擇以 mailcow 作為首選</p>
+<p>若想要比較不同 Email 的服務差異，可以參考 <a href="https://www.saashub.com/compare-mailcow-vs-roundcube" target="_blank" rel="noopener">SaaShub</a> 或 <a href="https://www.libhunt.com/compare-mailcow-dockerized-vs-roundcubemail" target="_blank" rel="noopener">LibHunt</a> ，可以比較任兩套的軟體</p>
+<p><img src="saashub_compare.png" alt></p>
+<h2 id="安裝步驟-1"><span id="安裝步驟">安裝步驟</span></h2>
+<p>以下建置過程是在 Ubuntu Server 22.04.2 LTS ，<a href="https://riverye.com/2023/07/29/Ubuntu-Server-Installation-Tutorial/">可參考這篇如何建置</a></p>
+<h3 id="1-設定-dns-1"><span id="1-設定-dns">1. 設定 DNS</span></h3>
+<p>建議先設定好 DNS ，生效會需要一些時間<br>
+假設我的固定 IP 是 <code>123.45.67.89</code><br>
+假設我的 domain 是 <a href="https://riverye.com">riverye.com</a></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mail</td>
+<td>IN A</td>
+<td>123.45.67.89</td>
+</tr>
+<tr>
+<td>autoconfig</td>
+<td>IN CNAME</td>
+<td>smtp.riverye.com</td>
+</tr>
+<tr>
+<td>autodiscover</td>
+<td>IN CNAME</td>
+<td>smtp.riverye.com</td>
+</tr>
+<tr>
+<td>riverye.com</td>
+<td>IN MX 10</td>
+<td>smtp.riverye.com</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-安裝-docker-1"><span id="2-安裝-docker">2. 安裝 Docker</span></h3>
+<p>照著 <a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">Docker 官方文件</a>，複製貼上，執行即可<br>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">$</span><span class="bash"> sudo apt-get update</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> sudo apt-get install ca-certificates curl gnupg</span></span><br><span class="line"></span><br><span class="line"><span class="meta">$</span><span class="bash"> sudo install -m 0755 -d /etc/apt/keyrings</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> sudo chmod a+r /etc/apt/keyrings/docker.gpg</span></span><br><span class="line"></span><br><span class="line"><span class="meta">$</span><span class="bash"> <span class="built_in">echo</span> \</span></span><br><span class="line">  "deb [arch="$(dpkg --print-architecture)" signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \</span><br><span class="line">  "$(. /etc/os-release &amp;&amp; echo "$VERSION_CODENAME")" stable" | \</span><br><span class="line">  sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null</span><br><span class="line"></span><br><span class="line"><span class="meta">$</span><span class="bash"> sudo apt-get update</span></span><br><span class="line"></span><br><span class="line"><span class="meta">$</span><span class="bash"> sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y</span></span><br></pre></td></tr></table></figure></p>
+<h3 id="3-下載-mailcow-1"><span id="3-下載-mailcow">3. 下載 mailcow</span></h3>
+<p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">$</span><span class="bash"> sudo su -</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> <span class="built_in">cd</span> /opt</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> git <span class="built_in">clone</span> https://github.com/mailcow/mailcow-dockerized</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> <span class="built_in">cd</span> mailcow-dockerized</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="mailcow_01_%E4%B8%8B%E8%BC%89mailcow.png" alt></p>
+<h3 id="4-設定-mailcow-的-generate_config-sh-和-mailcow-conf"><span id="4-設定-mailcow-的-generate_configsh-和-mailcowconf">4. 設定 mailcow 的 <code>generate_config.sh</code> 和 <code>mailcow.conf</code></span></h3>
+<h4 id="4-1-設定-generate_config-sh"><span id="4-1-設定-generate_configsh">4-1. 設定 <code>generate_config.sh</code></span></h4>
+<p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">$</span><span class="bash"> ./generate_config.sh</span></span><br><span class="line"></span><br><span class="line">Found Docker Compose Plugin (native).</span><br><span class="line">Setting the DOCKER_COMPOSE_VERSION Variable to native</span><br><span class="line">Notice: You´ll have to update this Compose Version via your Package Manager manually!</span><br><span class="line">Press enter to confirm the detected value '[value]' where applicable or enter a custom value.</span><br><span class="line">Mail server hostname (FQDN) - this is not your mail domain, but your mail servers hostname: mail.riverye.com</span><br><span class="line">Timezone [Asia/Taipei]:</span><br><span class="line">Which branch of mailcow do you want to use?</span><br><span class="line"></span><br><span class="line">Available Branches:</span><br><span class="line">- master branch (stable updates) | default, recommended [1]</span><br><span class="line">- nightly branch (unstable updates, testing) | not-production ready [2]</span><br><span class="line">Choose the Branch with it´s number [1/2] 1</span><br><span class="line">Fetching origin</span><br><span class="line">Your branch is up to date with 'origin/master'.</span><br><span class="line">Generating snake-oil certificate...</span><br><span class="line">..+.+...+.....+.......+............+...........+.+......+.....+...............+....+........+.+.....+..........+......+...+...+........+...........................+...+.+.....+....+..+...+....+..+.+.....+...............+.......+.....+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*.........+..+...+.+.................+...+....+......+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*....+.+...+.........+...+.........+...+..+.........................+.....+....+.....+.+.....+......+...+....+...+..+...+...+....+..+................+.....+............+.+.........+............+.....+..................+.+......+......+.........+.....+....+..+.......+..+..........+.....+....+..+....+......+...+......+.....+.+..+......+.......+.....+....+.....+.+.........+...+........+...............+.......+..................+.....+...+.+.....+..........+......+...+.........+.....+.......+...+......+...........+...+...+.......+...........+.+.........+..............................+.........+............+...+.......................+.........+...+......+.........+.+..+.........+.+..+......+...............+....+...+.............................+.+.................+.+....................+...............+.+......+.....+............+............................+............+.....+..........+.....+...+...+.........+............+..........+.....+.........+.......+...+.....+............+.........+...+...............+......+.........+............+......+...+.+......+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span><br><span class="line">...+.....+...+.............+.....+.......+...+..+....+.....+.........+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*...................+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*..+....+...........+......+...+.+...+...........................+......+.........+...+.................+....+.....................+..............+.......+.....+....+.....+.+..................+..+...+......+...+......+......+.............+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span><br><span class="line">-----</span><br><span class="line">Copying snake-oil certificate...</span><br><span class="line">Detecting if your IP is listed on Spamhaus Bad ASN List...</span><br><span class="line">Check completed! Your IP is clean</span><br></pre></td></tr></table></figure></p>
+<p><img src="mailcow_02_%E8%A8%AD%E5%AE%9Agenerate_config.png" alt></p>
+<h4 id="4-2-設定-mailcow-conf"><span id="4-2-設定-mailcowconf">4-2. 設定 <code>mailcow.conf</code></span></h4>
+<p>以下是我有調整的部分，可依照需求自行更改<br>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">$</span><span class="bash"> vim mailcow.conf</span></span><br><span class="line"></span><br><span class="line">DBNAME=mailcow_db</span><br><span class="line">DBUSER=mailcow_user</span><br><span class="line"></span><br><span class="line">SKIP_IP_CHECK=y</span><br><span class="line">SKIP_HTTP_VERIFICATION=y</span><br><span class="line">ALLOW_ADMIN_EMAIL_LOGIN=y</span><br></pre></td></tr></table></figure></p>
+<h3 id="5-啟動服務-1"><span id="5-啟動服務">5. 啟動服務</span></h3>
+<p>上述設定完成後，接著要用 Docker 啟動服務<br>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">$</span><span class="bash"> docker compose pull</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> docker compose up -d</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="5-1-服務啟動失敗-1"><span id="5-1-服務啟動失敗">5-1. 服務啟動失敗</span></h4>
+<p>啟動服務後，若開啟網頁看到以下錯誤，請不要慌，靜待數秒至幾分鐘後 (依電腦效能)，再重新整理，就能看到登入畫面了<br>
+<img src="mailcow_03_%E9%96%8B%E5%95%9F%E5%A4%B1%E6%95%97.png" alt></p>
+<h4 id="5-1-服務啟動成功-1"><span id="5-1-服務啟動成功">5-1. 服務啟動成功</span></h4>
+<p>看到以下畫面，代表服務有正常被啟動成功，若仍只看到上述畫面，可以照上面的錯誤訊息，印出 Log 看錯誤訊息</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">預設帳號</th>
+<th style="text-align:center">預設密碼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">admin</td>
+<td style="text-align:center">moohoo</td>
+</tr>
+</tbody>
+</table>
+<p>登入後，建議把預設密碼改掉<br>
+<img src="mailcow_04_%E9%96%8B%E5%95%9F%E6%88%90%E5%8A%9F.png" alt></p>
+<h3 id="6-新增域名-1"><span id="6-新增域名">6. 新增域名</span></h3>
+<p>新增我的 domain<br>
+操作步驟：E-Mail -&gt; Configuration -&gt; 新增域名</p>
+<p>以下是範例<br>
+<img src="mailcow_05_%E6%96%B0%E5%A2%9E%E5%9F%9F%E5%90%8D.png" alt></p>
+<h3 id="7-dns-設定-1"><span id="7-dns-設定">7. DNS 設定</span></h3>
+<p>操作步驟：E-Mail -&gt; Configuration -&gt; 找到剛才新增的域名(domain) -&gt; DNS<br>
+依照提示去設定 DNS 即可</p>
+<p>附上從 Cloudflare 匯出的 DNS 設定</p>
+<p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">;; A Records</span><br><span class="line">mail.riverye.com.	1	IN	A	123.45.67.89</span><br><span class="line"></span><br><span class="line">;; CNAME Records</span><br><span class="line">autoconfig.riverye.com.	1	IN	CNAME	mail.riverye.com.</span><br><span class="line">autodiscover.riverye.com.	1	IN	CNAME	mail.riverye.com.</span><br><span class="line"></span><br><span class="line">;; MX Records</span><br><span class="line">riverye.com.	1	IN	MX	10 mail.riverye.com.</span><br><span class="line"></span><br><span class="line">;; SRV Records</span><br><span class="line">_autodiscover._tcp.riverye.com.	1	IN	SRV	10 10 443 mail.riverye.com.</span><br><span class="line"></span><br><span class="line">;; TLSA Records</span><br><span class="line">_25._tcp.mail.riverye.com.	1	IN	TLSA	3 1 1 af728af706fe3eb0c23ad4387d2d24ad81cfa5811e3821f8fa206452ea52ef32</span><br><span class="line"></span><br><span class="line">;; TXT Records</span><br><span class="line">dkim._domainkey.riverye.com.	1	IN	TXT	"v=DKIM1;k=rsa;t=s;s=email;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1NRc1H0Ae7+vv//hwsXCKwGDDs6QnU8ZNZ/RbBCPATEMdNkfxrAhlY9Q9x4znQFdoXm6i6P2P39/EF/+PjaKMNR7YKwxe/LDfuZUMitR2/vccRxmRttoJ/FoEO2HimlTliGYE8ertDXHsmyS2Lf3ddxUbS4PZyHm18heWcoSA4IXmsL02JK0Jnt5aotqMAMyZk8m8WGkQkMfHyc3KdhcqfsCdfMBhRMp6HY72qrjRvjKWnQPeyZaB9mqeaasxjCTfZHOoEfi+2qJf04U3SYBOuhs1lv/BJXNJo5iyTHz9mBdPDqGFsn653BHcSpggEW6RXqctIOSMSlypW5/hcp8fQIDAQAB"</span><br><span class="line">_dmarc.riverye.com.	1	IN	TXT	"v=DMARC1; p=none;"</span><br><span class="line">riverye.com.	1	IN	TXT	"v=spf1 mx ~all"</span><br></pre></td></tr></table></figure></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mail.riverye.com</td>
+<td>IN A</td>
+<td>123.45.67.89</td>
+</tr>
+<tr>
+<td>_25._tcp.mail.riverye.com</td>
+<td>IN TLSA 3 1 1</td>
+<td>af728af706fe3eb0c23ad4387...</td>
+</tr>
+<tr>
+<td>riverye.com</td>
+<td>IN MX 10</td>
+<td>mail.riverye.com</td>
+</tr>
+<tr>
+<td>autodiscover.riverye.com</td>
+<td>IN CNAME</td>
+<td>mail.riverye.com</td>
+</tr>
+<tr>
+<td>_autodiscover._tcp.riverye.com</td>
+<td>IN	SRV	10 10 443</td>
+<td>mail.riverye.com</td>
+</tr>
+<tr>
+<td>autoconfig.riverye.com</td>
+<td>IN CNAME</td>
+<td>mail.riverye.com</td>
+</tr>
+<tr>
+<td>riverye.com</td>
+<td>IN TXT</td>
+<td>v=spf1 mx ~all</td>
+</tr>
+<tr>
+<td>_dmarc.riverye.com</td>
+<td>IN TXT</td>
+<td>v=DMARC1; p=none;</td>
+</tr>
+<tr>
+<td>dkim._domainkey.riverye.com</td>
+<td>IN TXT</td>
+<td>v=DKIM1;k=rsa;t=s;s=email;p=MIIBIjA...</td>
+</tr>
+</tbody>
+</table>
+<p><img src="mailcow_06_DNS%E8%A8%AD%E5%AE%9A.png" alt></p>
+<p>設定完成後，等待 DNS 生效後 (快則數秒，慢則數小時)，可透過 mailcow 的介面檢查設定是否正確，正確則會有綠色 v<br>
+<img src="mailcow_07_%E6%9F%A5%E7%9C%8BDNS%E8%A8%AD%E5%AE%9A%E7%B5%90%E6%9E%9C.png" alt></p>
+<p>若已經設定好 DNS ，但在 mailcow 介面看仍尚未正確，可以在終端機使用 <code>dig</code> 指令 double check 看是否有輸入錯誤<br>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#</span><span class="bash"> 想看 SRV Type</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> dig SRV _autodiscover._tcp.riverye.com</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#</span><span class="bash"> 用特定的 DNS 服務查詢，以 Cloudflare 為例</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> dig @1.1.1.1 SRV _autodiscover._tcp.riverye.com</span></span><br></pre></td></tr></table></figure></p>
+<h3 id="8-新增信箱及測試寄信-1"><span id="8-新增信箱及測試寄信">8. 新增信箱及測試寄信</span></h3>
+<p>影片教學<br>
+<div class="video-container"><iframe src="//www.youtube.com/embed/KQXjtFTUpq4" frameborder="0" allowfullscreen></iframe></div></p>
+<p>已經新增專屬的信箱後，再來就是要寄到外部，確認能否寄信成功<br>
+推薦可以使用 <a href="https://www.mail-tester.com/" target="_blank" rel="noopener">Newsletters spam test by mail-tester.com</a> 進行測試</p>
+<p>以下是我的寄信評分<br>
+<img src="mailcow_08_%E5%AF%84%E4%BF%A1%E8%A9%95%E5%88%86.png" alt></p>
+<h2 id="如何綁定-outlook-1"><span id="如何綁定-outlook">如何綁定 Outlook</span></h2>
+<p>以 IMAP 為例，設定如下</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">名稱</th>
+<th style="text-align:center">伺服器</th>
+<th style="text-align:center">連結埠</th>
+<th style="text-align:center">加密方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">內送郵件</td>
+<td style="text-align:center">mail.riverye.com</td>
+<td style="text-align:center">993</td>
+<td style="text-align:center">SSL/TLS</td>
+</tr>
+<tr>
+<td style="text-align:center">外送郵件</td>
+<td style="text-align:center">mail.riverye.com</td>
+<td style="text-align:center">465</td>
+<td style="text-align:center">SSL/TLS</td>
+</tr>
+</tbody>
+</table>
+<p><img src="Outlook_IMAP.png" alt></p>
+<h2 id="qa-1"><span id="qa">QA.</span></h2>
+<h3 id="qa1-使用「hinet非固定制固定ip」，並非「固定制」也可以自行架設嗎"><span id="qa1-使用hinet非固定制固定ip並非固定制也可以自行架設嗎">QA1. 使用「HiNet非固定制固定IP」，並非「固定制」也可以自行架設嗎?</span></h3>
+<p>可以的，只差別在 DNS 的 PTR 類型無法設定，常用的信箱 (ex: Gmail、Hotmail、Apple icloud 等) 還是能收到信，但如果是檢查比較嚴格的信箱，則可能會被拒收 (reject)，可依照需求評估是否要改用「固定制」。</p>
+<p>在建置時，有遇到同樣的設定，使用固定 IP A 可以寄到上述所說的信箱，但換成另一組固定 IP 時，則全都被拒收，好在退信的信件中，有提供申訴的管道，提出申訴後，約等 3-4 小時，就能正常寄給上面的那些外部信箱了。</p>
+<h3 id="qa2-如何讓輸入的網址，連到對應的電腦"><span id="qa2-如何讓輸入的網址連到對應的電腦">QA2. 如何讓輸入的網址，連到對應的電腦</span></h3>
+<p>關鍵字是「Port Forwarding (通訊埠轉發)」，也有廠商是用「虛擬伺服器」、「虛擬 IP」...等稱呼，指的是同樣的東西。</p>
+<p>在 ASUS 的教學文件，寫的很清楚什麼是 Port Forwarding ，以及要如何設定 ASUS 的路由器<br>
+<a href="https://www.asus.com/tw/support/FAQ/114093/" target="_blank" rel="noopener">[無線路由器]如何在華碩路由器設定虛擬伺服器(Port forwarding)？</a></p>
+<h4 id="asus-的設定範例-1"><span id="asus-的設定範例">ASUS 的設定範例</span></h4>
+<p>在 ASUS 中，是在「虛擬伺服器」中設定<br>
+<img src="asus_port_forwarding.png" alt></p>
+<h4 id="fortinet-fortigate-的設定範例-1"><span id="fortinet-fortigate-的設定範例">Fortinet FortiGate 的設定範例</span></h4>
+<p>在 FortiGate 中，是在「虛擬 IP」中設定</p>
+<p><img src="fortigate_port_forwarding.png" alt></p>
+<p>防火牆也要記得設定，免得無法將資料正確傳到指定的電腦，其中 NAT 要停用!!!<br>
+不然 Server 都只會接收到 Gateway IP Address ，無法知道真實的 IP，進而無法用 Fail2ban<br>
+<img src="fortigate_firewall_01.png" alt></p>
+<p><img src="fortigate_firewall_02.png" alt></p>
+<h3 id="qa3-路由器已經將-80-或-443-port-埠-用做其他用途，該怎麼辦？"><span id="qa3-路由器已經將-80-或-443-port-埠-用做其他用途該怎麼辦">QA3. 路由器已經將 80 或 443 port (埠) 用做其他用途，該怎麼辦？</span></h3>
+<p>關鍵字是「Reverse Proxy (反向代理)」，可以使用 Nginx、Apache 來架設 Reverse Proxy<br>
+這邊推薦使用 <a href="https://caddyserver.com/docs/quick-starts/reverse-proxy" target="_blank" rel="noopener">Caddy</a>，比前 2 個更好設定、語法更簡潔、不用處理憑證 (CA)</p>
+<p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#</span><span class="bash"> /etc/caddy/Caddyfile</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#</span><span class="bash"> 假設 Reverse Proxy Server 和 Mail Server 是不同電腦</span></span><br><span class="line">mail.riverye.com &#123;</span><br><span class="line">        reverse_proxy 192.168.1.30</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">#</span><span class="bash"> 假設 Reverse Proxy Server 和 Mail Server 是同一台電腦，且要指定 port 給 Mail Server 使用</span></span><br><span class="line">mail.riverye.com &#123;</span><br><span class="line">	reverse_proxy localhost:9527</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></p>
+<h3 id="qa4-如何看某-port-的流量紀錄-1"><span id="qa4-如何看某-port-的流量紀錄">QA4. 如何看某 port 的流量紀錄?</span></h3>
+<p>會特別提到這個，是因為當初沒注意到 Fortinet FortiGate 的 NAT 有啟用，因此用 API 打 mailcow 時，雖然有設定 IP 檢查，卻沒照預期運作。<br>
+才會有需要看某 port 的流量紀錄需求，可在終端機中使用 <code>tcpdump</code> 指令。</p>
+<p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#</span><span class="bash"> 想看 443 port</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> tcpdump -f port 443</span></span><br></pre></td></tr></table></figure></p>
+<h3 id="qa5-如何將-mailcow-更新到最新-1"><span id="qa5-如何將-mailcow-更新到最新">QA5. 如何將 mailcow 更新到最新?</span></h3>
+<p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">$</span><span class="bash"> <span class="built_in">cd</span> /opt/mailcow-dockerized</span></span><br><span class="line"><span class="meta">$</span><span class="bash"> ./update.sh</span></span><br></pre></td></tr></table></figure></p>
+<h3 id="qa6-如何避免有人惡意想要嘗試登入後台-1"><span id="qa6-如何避免有人惡意想要嘗試登入後台">QA6. 如何避免有人惡意想要嘗試登入後台?</span></h3>
+<p>可以使用 Fail2ban， mailcow 的介面，能直接設定</p>
+<p><img src="mailcow_09_fail2ban.png" alt></p>
+<hr>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>自行架設的過程當中，會學到許多知識，尤其是硬體到軟體都自己弄時，會發現自己不會的東西很多，而不停地去瞭解接觸到的關鍵字，趁記憶猶新時，寫下此篇紀錄，以防之後忘了</p>
+<hr>
+<h2 id="參考文件-1"><span id="參考文件">參考文件</span></h2>
+<ol>
+<li><a href="https://docs.mailcow.email/" target="_blank" rel="noopener">mailcow: dockerized documentation</a></li>
+<li><a href="https://youtu.be/czSJqYor-xM" target="_blank" rel="noopener">Install MailCow Server on Ubuntu 22 04 x64</a></li>
+<li><a href="https://u.sb/docker-mailcow/" target="_blank" rel="noopener">Debian 11 / Ubuntu 22.04 使用 Docker 安装 Mailcow 自建域名邮箱</a></li>
+<li><a href="https://blog.einverne.info/post/2022/04/mailcow-email-server.html" target="_blank" rel="noopener">使用 Mailcow 自建邮件服务器</a></li>
+<li><a href="https://editor.leonh.space/2023/caddy/" target="_blank" rel="noopener">Caddy Server 簡介</a></li>
+<li><a href="https://blog.wu-boy.com/2017/11/migrate-nginx-to-caddy/" target="_blank" rel="noopener">從 Nginx 換到 Caddy</a></li>
+<li><a href="https://github.com/caddyserver/examples" target="_blank" rel="noopener">caddyserver examples</a></li>
+<li><a href="https://net.nthu.edu.tw/netsys/security:fail2ban" target="_blank" rel="noopener">Fail2ban</a></li>
+<li><a href="https://www.myfreax.com/install-configure-fail2ban-on-ubuntu-20-04/" target="_blank" rel="noopener">如何在Ubuntu 20.04上安装和配置Fail2ban</a></li>
+</ol>
+<hr>
+<p>medium 文章連結：<a href="https://riverye.medium.com/1d80c469efec" target="_blank" rel="noopener">https://riverye.medium.com/1d80c469efec</a><br>
+本文同步發布於 <a href="https://riverye.com/2023/08/15/How-to-Build-a-Mail-Server-with-Mailcow-on-Ubuntu-Server/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Ubuntu/">#Ubuntu</a><a href="/tags/mailcow/">#mailcow</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="如何在 Ubuntu Server 用 mailcow 建置郵件伺服器" data-url="https://riverye.com/2023/08/15/How-to-Build-a-Mail-Server-with-Mailcow-on-Ubuntu-Server/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

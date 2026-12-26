@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day28 - Ruby on Rails 中串 Slack 通知 · 小菜的 Blog</title>
+    <meta name="description" content="Slack 是工程師常用的通訊軟體之一，能貼程式碼、分成多個頻道 (Channel) 管理等，比 Line 更適合在工作上應用，這次分享如何串 Slack 服務，並設定機器人傳送訊息 後續的文章會以此 repo 作為範例 開始前，你要先有 Slack 帳號，若想測試的話，可創一人">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-slack/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day28 - Ruby on Rails 中串 Slack 通知 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="Slack 是工程師常用的通訊軟體之一，能貼程式碼、分成多個頻道 (Channel) 管理等，比 Line 更適合在工作上應用，這次分享如何串 Slack 服務，並設定機器人傳送訊息 後續的文章會以此 repo 作為範例 開始前，你要先有 Slack 帳號，若想測試的話，可創一人">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-slack/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-slack" data-series="ithome-12" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                28 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-12/">
+              Linux 工具與 Rails 開發
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-12-intro/">
+                  <span>01</span>
+                  不免俗一定要來一下的參賽宣言
+                </a><a href="/posts/chrome-screenshots/">
+                  <span>02</span>
+                  Chrome 的小技巧 - 內建截圖功能
+                </a><a href="/posts/chrome-qr-code/">
+                  <span>03</span>
+                  Chrome 的小技巧 - 內建 URL 轉 QRcode
+                </a><a href="/posts/mac-developer-tools/">
+                  <span>04</span>
+                  Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)
+                </a><a href="/posts/mac-shortcuts/">
+                  <span>05</span>
+                  Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+                </a><a href="/posts/linux-command-basics/">
+                  <span>06</span>
+                  一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)
+                </a><a href="/posts/linux-processes-disk/">
+                  <span>07</span>
+                  一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)
+                </a><a href="/posts/linux-text-tools/">
+                  <span>08</span>
+                  一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+                </a><a href="/posts/linux-search-encoding/">
+                  <span>09</span>
+                  一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)
+                </a><a href="/posts/linux-processes-network/">
+                  <span>10</span>
+                  一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+                </a><a href="/posts/linux-fzf-tldr/">
+                  <span>11</span>
+                  一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)
+                </a><a href="/posts/linux-cowsay-cmatrix/">
+                  <span>12</span>
+                  一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)
+                </a><a href="/posts/git-commands/">
+                  <span>13</span>
+                  一些 Git 指令
+                </a><a href="/posts/ruby-benchmark/">
+                  <span>14</span>
+                  在 Ruby 中使用 Benchmark 比較哪個方法比較快
+                </a><a href="/posts/request-inspection/">
+                  <span>15</span>
+                  如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例
+                </a><a href="/posts/rails-rubocop/">
+                  <span>16</span>
+                  Ruby on Rails 中的風格管理套件 RuboCop
+                </a><a href="/posts/ruby-awesome-print/">
+                  <span>17</span>
+                  Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀
+                </a><a href="/posts/rails-logger/">
+                  <span>18</span>
+                  Ruby on Rails 中的 Logger 紀錄的介紹與應用
+                </a><a href="/posts/rails-rspec/">
+                  <span>19</span>
+                  Ruby on Rails 測試篇 - RSpec
+                </a><a href="/posts/rails-cucumber/">
+                  <span>20</span>
+                  Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+                </a><a href="/posts/rails-n-plus-one/">
+                  <span>21</span>
+                  Ruby on Rails 中常見的 N+1 與解法
+                </a><a href="/posts/rails-race-conditions/">
+                  <span>22</span>
+                  Ruby on Rails 中的 Race Condition
+                </a><a href="/posts/rails-redis/">
+                  <span>23</span>
+                  Ruby on Rails 中的 Redis 的介紹與應用
+                </a><a href="/posts/rails-resque/">
+                  <span>24</span>
+                  Ruby on Rails 中的 Resque 的介紹與應用
+                </a><a href="/posts/rails-sidekiq/">
+                  <span>25</span>
+                  Ruby on Rails 中的 Sidekiq 的介紹與應用
+                </a><a href="/posts/rails-ffmpeg/">
+                  <span>26</span>
+                  Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+                </a><a href="/posts/rails-foreman/">
+                  <span>27</span>
+                  Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+                </a><a href="/posts/rails-slack/" aria-current="page">
+                  <span>28</span>
+                  Ruby on Rails 中串 Slack 通知
+                </a><a href="/posts/ruby-struct-openstruct/">
+                  <span>29</span>
+                  Ruby 中的 Struct 與 OpenStruct
+                </a><a href="/posts/ithome-12-retrospective/">
+                  <span>30</span>
+                  不免俗一定要來一下的完賽心得
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-12/">
+                第 12 屆鐵人賽 · Day 28
+              </a>
+          </div>
+          <h1>Day28 - Ruby on Rails 中串 Slack 通知</h1>
+          
+          <div class="byline">
+            <time datetime="2020-10-03">2020.10.03</time>
+            <b></b>
+            10 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E4%BB%8B%E7%B4%B9-1">
+                    介紹
+                  </a><a href="#%E5%A6%82%E4%BD%95%E5%AE%89%E8%A3%9D-1">
+                    如何安裝
+                  </a><a class="sub" href="#%E4%B8%80%E3%80%81slack-ruby-client">
+                    一、slack-ruby-client
+                  </a><a class="sub" href="#1-%E6%8E%A5%E8%91%97%E5%88%B0-slack-api-%E7%B6%B2%E7%AB%99">
+                    1. 接著到 Slack API 網站
+                  </a><a class="sub" href="#2-%E9%81%B8%E3%80%8Coauth-permissions%E3%80%8D%E7%9A%84%E3%80%8Cbot-token-scopes%E3%80%8D%EF%BC%8C%E4%B8%A6%E6%96%B0%E5%A2%9E%E3%80%8Csend-messages-as-%E4%BD%A0">
+                    2. 選「OAuth &amp; Permissions」的「Bot Token Scopes」，並新增「Send messages as &lt;你取的名稱&gt;」，要是「chat:write」這個喔，完成後，拉到該頁面上面的「Tokens for Your Workspace」才能點「Install App to Workspace」這個按鈕，並取得一組「Bot User OAuth Access Token」
+                  </a><a class="sub" href="#3-%E5%9B%9E%E5%88%B0-slack-app-%E7%9A%84%E8%A9%B2%E9%A0%BB%E9%81%93-channel-%EF%BC%8C%E9%81%B8%E5%8F%B3%E4%B8%8A%E8%A7%92%E3%80%8Cshow-channel-details%E3%80%8D%E3%80%8Cmore%E3%80%8D%E4%B8%AD%E7%9A%84%E3%80%8C">
+                    3. 回到 Slack App 的該頻道 (Channel)，選右上角「Show channel details」「More」中的「Add apps」將建立的 Bot 加入至該頻道中
+                  </a><a class="sub" href="#4-%E5%B0%87%E5%8F%96%E5%BE%97%E7%9A%84-slack-token-bot-user-oauth-access-token-%E6%94%BE%E5%9C%A8%E5%B0%88%E6%A1%88%E4%B8%AD-1">
+                    4. 將取得的 Slack token (Bot User OAuth Access Token) 放在專案中
+                  </a><a class="sub" href="#5-%E8%8B%A5%E6%83%B3-tag-%E4%BA%BA%E7%9A%84%E8%A9%B1%EF%BC%8C%E8%87%B3%E3%80%8Cprofile%E3%80%8D%E3%80%8Cmore%E3%80%8D%E4%BE%BF%E5%8F%AF%E7%9C%8B%E5%88%B0%E3%80%8Cmember-id%E3%80%8D">
+                    5. 若想 Tag 人的話，至「Profile」「More」便可看到「member ID」
+                  </a><a class="sub" href="#6-%E5%9C%A8-rails-console-%E6%B8%AC%E8%A9%A6%EF%BC%8C%E7%9C%8B%E8%83%BD%E5%90%A6%E6%AD%A3%E5%B8%B8%E5%82%B3%E9%80%81%E8%A8%8A%E6%81%AF">
+                    6. 在 rails console 測試，看能否正常傳送訊息
+                  </a><a class="sub" href="#7-%E7%A2%BA%E8%AA%8D%E5%8F%AF%E4%BB%A5%E5%82%B3%E9%80%81%E8%A8%8A%E6%81%AF%E5%BE%8C%EF%BC%8C%E7%A4%BA%E7%AF%84%E5%AF%AB%E5%9C%A8-sidekiq-worker-%E5%9F%B7%E8%A1%8C%EF%BC%8C%E5%8F%AF%E5%8F%83%E8%80%83%E6%AD%A4">
+                    7. 確認可以傳送訊息後，示範寫在 Sidekiq worker 執行，可參考此
+                  </a><a class="sub" href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a><a class="sub" href="#%E4%BA%8C%E3%80%81slack-notifier">
+                    二、slack-notifier
+                  </a><a class="sub" href="#1-%E6%8E%A5%E8%91%97%E5%88%B0-slack-api-%E7%B6%B2%E7%AB%99-1">
+                    1. 接著到 Slack API 網站
+                  </a><a class="sub" href="#2-%E9%81%B8%E3%80%8Cincoming-webhooks%E3%80%8D%E5%B0%87%E3%80%8Cactivate-incoming-webhooks%E3%80%8D%E9%96%8B%E5%95%9F%EF%BC%8C%E4%B8%A6%E9%BB%9E%E3%80%8Cadd-new">
+                    2. 選「Incoming Webhooks」將「Activate Incoming Webhooks」開啟，並點「Add New Webhook to Workspace」按鈕
+                  </a><a class="sub" href="#3-%E9%81%B8%E3%80%8Callow%E3%80%8D-%E8%AC%8E%E4%B9%8B%E8%81%B2%EF%BC%8C%E5%85%81%E8%A8%B1%E5%95%A6%EF%BC%8C%E5%93%AA%E6%AC%A1%E4%B8%8D%E5%85%81%E8%A8%B1-xd">
+                    3. 選「Allow」 (謎之聲，允許啦，哪次不允許 XD
+                  </a><a class="sub" href="#4-%E5%B0%87%E5%8F%96%E5%BE%97%E3%80%8Cwebhook-url%E3%80%8D%E8%A4%87%E8%A3%BD%EF%BC%8C%E5%9C%A8-rails-console-%E6%B8%AC%E8%A9%A6">
+                    4. 將取得「Webhook URL」複製，在 rails console 測試
+                  </a><a class="sub" href="#%E4%B8%89%E3%80%81exception_notification">
+                    三、exception_notification
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p><a href="https://slack.com/" target="_blank" rel="noopener">Slack</a> 是工程師常用的通訊軟體之一，能貼程式碼、分成多個頻道 (Channel) 管理等，比 Line 更適合在工作上應用，這次分享如何串 Slack 服務，並設定機器人傳送訊息</p>
+<p>後續的文章會以此 <a href="https://github.com/River-Ye/ironman_12th_2020" target="_blank" rel="noopener">repo 作為範例</a></p>
+<hr>
+<h2 id="介紹-1"><span id="介紹">介紹</span></h2>
+<p>開始前，你要先有 <a href="https://slack.com/ssb/get-started#/create" target="_blank" rel="noopener">Slack 帳號</a>，若想測試的話，可創一人 workspace ，並新增頻道 (Add channels)，以 <code>river-demo</code> 為例<br>
+<img src="dTbtnyc.png" alt></p>
+<p>這次會用到三個 Gem ，分別是</p>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Name</th>
+<th>RubyGems</th>
+<th>GitHub</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Slack Ruby Client</td>
+<td><a href="https://rubygems.org/gems/slack-ruby-client" target="_blank" rel="noopener">slack-ruby-client</a></td>
+<td><a href="https://github.com/slack-ruby/slack-ruby-client" target="_blank" rel="noopener">click me</a></td>
+<td>可設定特定訊息傳到指定 Slack Channel ， 比第 2 個複雜些</td>
+</tr>
+<tr>
+<td>02</td>
+<td>slack-notifier</td>
+<td><a href="https://rubygems.org/gems/slack-notifier" target="_blank" rel="noopener">slack-notifier</a></td>
+<td><a href="https://github.com/stevenosloan/slack-notifier" target="_blank" rel="noopener">click me</a></td>
+<td>可設定特定訊息傳到指定 Slack Channel ， 比第 1 個簡單些，下載量比較高</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Exception Notification</td>
+<td><a href="https://rubygems.org/gems/exception_notification" target="_blank" rel="noopener">exception_notification</a></td>
+<td><a href="https://github.com/smartinez87/exception_notification" target="_blank" rel="noopener">click me</a></td>
+<td>Exception 時有訊息通知，支援 Slack 等</td>
+</tr>
+</tbody>
+</table>
+<p>備註: 其中 <code>slack-ruby-client</code> 與 <code>slack-notifier</code> 擇一安裝即可，那為何會介紹兩個類似的? 因為第一個已經寫完，索性都寫好惹 XD</p>
+<h2 id="如何安裝-1"><span id="如何安裝">如何安裝</span></h2>
+<h3 id="一、slack-ruby-client"><span id="一-slack-ruby-client">一、<code>slack-ruby-client</code></span></h3>
+<p>放在 Gemfile 中，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/17/commits/866ab4164f46ade870504c5e436b1510fcd7302d" target="_blank" rel="noopener">commit</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Gemfile</span></span><br><span class="line"></span><br><span class="line">gem <span class="string">'slack-ruby-client'</span>, <span class="string">'~&gt; 0.15.1'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 記得要 bundle</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="1-接著到-slack-api-網站"><span id="1-接著到-slack-api-網站-create-new-app">1. 接著到 Slack API 網站 </span></h4>
+<p><img src="ZcUprrh.png" alt></p>
+<h4 id="2-選「oauth-permissions」的「bot-token-scopes」，並新增「send-messages-as-你"><span id="2-選oauth-amp-permissions的bot-token-scopes並新增send-messages-as-lt你取的名稱gt要是chatwrite這個喔完成後拉到該頁面上面的tokens-for-your-workspace才能點install-app-to-workspace這個按鈕並取得一組bot-user-oauth-access-token">2. 選「OAuth &amp; Permissions」的「Bot Token Scopes」，並新增「Send messages as &lt;你取的名稱&gt;」，要是「chat:write」這個喔，完成後，拉到該頁面上面的「Tokens for Your Workspace」才能點「Install App to Workspace」這個按鈕，並取得一組「Bot User OAuth Access Token」</span></h4>
+<p><img src="N8dZMdA.png" alt></p>
+<h4 id="3-回到-slack-app-的該頻道-channel-，選右上角「show-channel-details」「more」中的「"><span id="3-回到-slack-app-的該頻道-channel選右上角show-channel-detailsmore中的add-apps將建立的-bot-加入至該頻道中">3. 回到 Slack App 的該頻道 (Channel)，選右上角「Show channel details」「More」中的「Add apps」將建立的 Bot 加入至該頻道中</span></h4>
+<p><img src="xPpmL6y.png" alt></p>
+<p><img src="TqkJGAh.png" alt></p>
+<h4 id="4-將取得的-slack-token-bot-user-oauth-access-token-放在專案中-1"><span id="4-將取得的-slack-token-bot-user-oauth-access-token-放在專案中">4. 將取得的 Slack token (Bot User OAuth Access Token) 放在專案中</span></h4>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/initializers/slack_bot.rb</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'slack-ruby-client'</span></span><br><span class="line"></span><br><span class="line">Slack.configure <span class="keyword">do</span> <span class="params">|config|</span></span><br><span class="line">  config.token = <span class="string">'xoxb-xxxxxx-xxxx-xxxx'</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 建議 token 不要直接貼在這，可放 ENV 或其他地方</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="5-若想-tag-人的話，至「profile」「more」便可看到「member-id」"><span id="5-若想-tag-人的話至profilemore便可看到member-id">5. 若想 Tag 人的話，至「Profile」「More」便可看到「member ID」</span></h4>
+<p><img src="SbYillD.png" alt></p>
+<h4 id="6-在-rails-console-測試，看能否正常傳送訊息"><span id="6-在-rails-console-測試看能否正常傳送訊息">6. 在 <code>rails console</code> 測試，看能否正常傳送訊息</span></h4>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">client = Slack::Web::Client.new</span><br><span class="line">client.auth_test</span><br><span class="line">client.chat_postMessage(<span class="symbol">channel:</span> <span class="string">'#river-demo'</span>, <span class="symbol">text:</span> <span class="string">'Hello World'</span>, <span class="symbol">as_user:</span> <span class="literal">true</span>)</span><br></pre></td></tr></table></figure></p>
+<p><img src="sTWsULP.jpg" alt></p>
+<h4 id="7-確認可以傳送訊息後，示範寫在-sidekiq-worker-執行，可參考此"><span id="7-確認可以傳送訊息後示範寫在-sidekiq-worker-執行可參考此-commit">7. 確認可以傳送訊息後，示範寫在 Sidekiq worker 執行，可參考此 </span></h4>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/initializers/slack_bot.rb</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'slack-ruby-client'</span></span><br><span class="line"></span><br><span class="line">Slack.configure <span class="keyword">do</span> <span class="params">|config|</span></span><br><span class="line">  config.token = Rails.application.secrets.slack[<span class="symbol">:slack_api_token</span>]</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># config/secrets.yml</span></span><br><span class="line"><span class="symbol">development:</span></span><br><span class="line">  <span class="symbol">slack:</span></span><br><span class="line">    <span class="symbol">slack_api_token:</span> <span class="string">'xoxb-xxxxxx-xxxx-xxxx'</span></span><br><span class="line">    <span class="symbol">river:</span> <span class="string">'UXXXXXX4'</span></span><br><span class="line"></span><br><span class="line"><span class="symbol">test:</span></span><br><span class="line"></span><br><span class="line"><span class="symbol">production:</span></span><br><span class="line">  <span class="symbol">slack:</span></span><br><span class="line">    <span class="symbol">slack_api_token:</span> <span class="string">''</span></span><br><span class="line">    <span class="symbol">river:</span> <span class="string">''</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># config/sidekiq.yml</span></span><br><span class="line">- [<span class="string">'robot'</span>, <span class="number">5</span>]</span><br><span class="line"></span><br><span class="line"><span class="comment"># ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># app/worker/slack_bot_worker.rb</span></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">SlackBotWorker</span></span></span><br><span class="line">  <span class="keyword">include</span> Sidekiq::Worker</span><br><span class="line">  sidekiq_options <span class="symbol">queue:</span> <span class="string">'robot'</span>, <span class="symbol">retry:</span> <span class="number">3</span></span><br><span class="line"></span><br><span class="line">  DEFAULT_CHANNEL = <span class="string">'river-demo'</span></span><br><span class="line">  SLACK_ID_TABLE = &#123; <span class="symbol">river:</span> Rails.application.secrets.slack[<span class="symbol">:river</span>] &#125;.freeze</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">perform</span><span class="params">(msg, options = &#123;&#125;)</span></span></span><br><span class="line">    hostname = Socket.gethostname</span><br><span class="line">    ip_address = Socket.ip_address_list.find &#123; <span class="params">|ai|</span> ai.ipv4? &amp;&amp; !ai.ipv4_loopback? &#125;.ip_address</span><br><span class="line">    slack_bot = Slack::Web::Client.new</span><br><span class="line">    channel = options[<span class="string">'channel'</span>].presence <span class="params">||</span> DEFAULT_CHANNEL</span><br><span class="line">    names = options[<span class="string">'names'</span>].present? ? [options[<span class="string">'names'</span>]].flatten : []</span><br><span class="line">    names_tags = names.map &#123; <span class="params">|name|</span> <span class="string">"&lt;@<span class="subst">#&#123;SLACK_ID_TABLE[name.to_sym]&#125;</span>&gt;"</span> &#125;.join(<span class="string">''</span>)</span><br><span class="line">    slack_bot.chat_postMessage(</span><br><span class="line">      <span class="symbol">channel:</span> channel,</span><br><span class="line">      <span class="symbol">text:</span> <span class="string">"[<span class="subst">#&#123;hostname&#125;</span>][<span class="subst">#&#123;ip_address&#125;</span>] <span class="subst">#&#123;names_tags&#125;</span><span class="subst">#&#123;msg&#125;</span>"</span>,</span><br><span class="line">      <span class="symbol">as_user:</span> <span class="literal">true</span>,</span><br><span class="line">    )</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># app/controllers/users_controller.rb</span></span><br><span class="line"><span class="comment"># 想 Tag 人的話</span></span><br><span class="line">SlackBotWorker.perform_async(<span class="string">'Hello World'</span>, <span class="symbol">names:</span> <span class="string">'river'</span>)</span><br><span class="line"><span class="comment"># 不想 Tag 人的話</span></span><br><span class="line">SlackBotWorker.perform_async(<span class="string">'Hello World'</span>)</span><br></pre></td></tr></table></figure></p>
+<h4 id="參考資料-1"><span id="參考資料">參考資料</span></h4>
+<p><a href="https://encr.jp/blog/posts/20200311_morning/" target="_blank" rel="noopener">lambdaからslackにメッセージ送信してみる</a></p>
+<hr>
+<h3 id="二、slack-notifier"><span id="二-slack-notifier">二、<code>slack-notifier</code></span></h3>
+<p>放在 Gemfile 中，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/17/commits/866ab4164f46ade870504c5e436b1510fcd7302d" target="_blank" rel="noopener">commit</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Gemfile</span></span><br><span class="line"></span><br><span class="line">gem <span class="string">'slack-notifier'</span>, <span class="string">'~&gt; 2.3'</span>, <span class="string">'&gt;= 2.3.2'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 記得要 bundle</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="1-接著到-slack-api-網站-1"><span id="1-接著到-slack-api-網站-create-new-app">1. 接著到 Slack API 網站 </span></h4>
+<p><img src="v5PfYuz.png" alt></p>
+<h4 id="2-選「incoming-webhooks」將「activate-incoming-webhooks」開啟，並點「add-new"><span id="2-選incoming-webhooks將activate-incoming-webhooks開啟並點add-new-webhook-to-workspace按鈕">2. 選「Incoming Webhooks」將「Activate Incoming Webhooks」開啟，並點「Add New Webhook to Workspace」按鈕</span></h4>
+<p><img src="E6Usuqp.png" alt></p>
+<h4 id="3-選「allow」-謎之聲，允許啦，哪次不允許-xd"><span id="3-選allow-謎之聲允許啦哪次不允許-xd">3. 選「Allow」 (謎之聲，允許啦，哪次不允許 XD</span></h4>
+<p><img src="NuXhRdF.png" alt></p>
+<h4 id="4-將取得「webhook-url」複製，在-rails-console-測試"><span id="4-將取得webhook-url複製在-rails-console-測試">4. 將取得「Webhook URL」複製，在 <code>rails console</code> 測試</span></h4>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">notifier = Slack::Notifier.new <span class="string">"https://hooks.slack.com/services/xxxx/xxxx/xxxx"</span></span><br><span class="line">notifier.ping <span class="string">"Hello World"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 就是這麼簡單 XD</span></span><br><span class="line"><span class="comment"># 這個就不寫範例了...</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="Yq0Z8je.png" alt></p>
+<hr>
+<h3 id="三、exception_notification"><span id="三-exception_notification">三、<code>exception_notification</code></span></h3>
+<p>放在 Gemfile 中，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/17/commits/ea9a88054fe12c74068b2a3619e366c20cdf49b9" target="_blank" rel="noopener">commit</a>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Gemfile</span></span><br><span class="line"></span><br><span class="line">gem <span class="string">'exception_notification'</span>, <span class="string">'~&gt; 4.4'</span>, <span class="string">'&gt;= 4.4.3'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 記得要 bundle</span></span><br></pre></td></tr></table></figure></p>
+<p>將剛才取得的 Slack Webhook URL 放在 <code>exception_notification.rb</code> ，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/17/commits/00d8e261fe2b287d80a0fedccce325ad33f4ed92" target="_blank" rel="noopener">commit</a></p>
+<p>備註: 也可將 Webhook URL 放別的地方<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/initializers/exception_notification.rb</span></span><br><span class="line">Rails.application.config.middleware.use ExceptionNotification::Rack, <span class="symbol">slack:</span> &#123;</span><br><span class="line">  <span class="symbol">webhook_url:</span> <span class="string">'https://hooks.slack.com/services/xxx/xxx'</span>,</span><br><span class="line">  <span class="symbol">channel:</span> <span class="string">'river-demo'</span>,</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 可直接將 Rails.application.secrets.slack[:webhook_url] 換成 Webhook URL</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="n0fgllv.png" alt></p>
+<hr>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>想省事的話，可直接用 <code>slack-notifier</code> 這個 Gem 即可，步驟簡單，再寫一個 worker 處理即可，有了 <code>exception_notification</code> 後，發生預期外的錯誤訊息時，Slack 會即時通知，也能增加 Email 通知 (可至官方 GitHub 看文件，蠻簡單的)，三個 Gem 的使用皆是看文件寫出來的，記得，別把 Token 或密碼暴露在公開場合，包括不要 push 到 GitHub 或 GitLab 上...</p>
+<p>鐵人賽這系列文章接近尾聲，有幫助到你的地方，可在底下留言，有任何錯誤也歡迎指正，我會很感激的!!</p>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10247920" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10247920</a><br>
+medium 文章連結：<a href="https://link.medium.com/tYwlNOicgab" target="_blank" rel="noopener">https://link.medium.com/tYwlNOicgab</a><br>
+本文同步發布於 <a href="https://riverye.com/2020/10/03/Day28-Ruby-on-Rails-%E4%B8%AD%E4%B8%B2-Slack-%E9%80%9A%E7%9F%A5/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/12th鐵人賽/">#12th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/rails-foreman/">
+                <small>← 上一篇</small>
+                Day27 - Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+              </a>
+            <a class="next" href="/posts/ruby-struct-openstruct/">
+                <small>下一篇 →</small>
+                Day29 - Ruby 中的 Struct 與 OpenStruct
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day28 - Ruby on Rails 中串 Slack 通知" data-url="https://riverye.com/2020/10/03/Day28-Ruby-on-Rails-中串-Slack-通知/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

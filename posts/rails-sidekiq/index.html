@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day25 - Ruby on Rails 中的 Sidekiq 的介紹與應用 · 小菜的 Blog</title>
+    <meta name="description" content="Sidekiq 是 Ruby on Rails 中蠻常用的後台任務處理系統，上篇介紹了 Resque Gem，已知這 2 套 Gem 相比，Sidekiq 的效能比較好... 本身提供的 API 十分簡潔，連 Source Code 也是易於閱讀 (例如這段)，Sidekiq 分">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-sidekiq/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day25 - Ruby on Rails 中的 Sidekiq 的介紹與應用 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="Sidekiq 是 Ruby on Rails 中蠻常用的後台任務處理系統，上篇介紹了 Resque Gem，已知這 2 套 Gem 相比，Sidekiq 的效能比較好... 本身提供的 API 十分簡潔，連 Source Code 也是易於閱讀 (例如這段)，Sidekiq 分">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-sidekiq/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-sidekiq" data-series="ithome-12" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                25 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-12/">
+              Linux 工具與 Rails 開發
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-12-intro/">
+                  <span>01</span>
+                  不免俗一定要來一下的參賽宣言
+                </a><a href="/posts/chrome-screenshots/">
+                  <span>02</span>
+                  Chrome 的小技巧 - 內建截圖功能
+                </a><a href="/posts/chrome-qr-code/">
+                  <span>03</span>
+                  Chrome 的小技巧 - 內建 URL 轉 QRcode
+                </a><a href="/posts/mac-developer-tools/">
+                  <span>04</span>
+                  Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)
+                </a><a href="/posts/mac-shortcuts/">
+                  <span>05</span>
+                  Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+                </a><a href="/posts/linux-command-basics/">
+                  <span>06</span>
+                  一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)
+                </a><a href="/posts/linux-processes-disk/">
+                  <span>07</span>
+                  一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)
+                </a><a href="/posts/linux-text-tools/">
+                  <span>08</span>
+                  一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+                </a><a href="/posts/linux-search-encoding/">
+                  <span>09</span>
+                  一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)
+                </a><a href="/posts/linux-processes-network/">
+                  <span>10</span>
+                  一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+                </a><a href="/posts/linux-fzf-tldr/">
+                  <span>11</span>
+                  一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)
+                </a><a href="/posts/linux-cowsay-cmatrix/">
+                  <span>12</span>
+                  一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)
+                </a><a href="/posts/git-commands/">
+                  <span>13</span>
+                  一些 Git 指令
+                </a><a href="/posts/ruby-benchmark/">
+                  <span>14</span>
+                  在 Ruby 中使用 Benchmark 比較哪個方法比較快
+                </a><a href="/posts/request-inspection/">
+                  <span>15</span>
+                  如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例
+                </a><a href="/posts/rails-rubocop/">
+                  <span>16</span>
+                  Ruby on Rails 中的風格管理套件 RuboCop
+                </a><a href="/posts/ruby-awesome-print/">
+                  <span>17</span>
+                  Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀
+                </a><a href="/posts/rails-logger/">
+                  <span>18</span>
+                  Ruby on Rails 中的 Logger 紀錄的介紹與應用
+                </a><a href="/posts/rails-rspec/">
+                  <span>19</span>
+                  Ruby on Rails 測試篇 - RSpec
+                </a><a href="/posts/rails-cucumber/">
+                  <span>20</span>
+                  Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+                </a><a href="/posts/rails-n-plus-one/">
+                  <span>21</span>
+                  Ruby on Rails 中常見的 N+1 與解法
+                </a><a href="/posts/rails-race-conditions/">
+                  <span>22</span>
+                  Ruby on Rails 中的 Race Condition
+                </a><a href="/posts/rails-redis/">
+                  <span>23</span>
+                  Ruby on Rails 中的 Redis 的介紹與應用
+                </a><a href="/posts/rails-resque/">
+                  <span>24</span>
+                  Ruby on Rails 中的 Resque 的介紹與應用
+                </a><a href="/posts/rails-sidekiq/" aria-current="page">
+                  <span>25</span>
+                  Ruby on Rails 中的 Sidekiq 的介紹與應用
+                </a><a href="/posts/rails-ffmpeg/">
+                  <span>26</span>
+                  Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+                </a><a href="/posts/rails-foreman/">
+                  <span>27</span>
+                  Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+                </a><a href="/posts/rails-slack/">
+                  <span>28</span>
+                  Ruby on Rails 中串 Slack 通知
+                </a><a href="/posts/ruby-struct-openstruct/">
+                  <span>29</span>
+                  Ruby 中的 Struct 與 OpenStruct
+                </a><a href="/posts/ithome-12-retrospective/">
+                  <span>30</span>
+                  不免俗一定要來一下的完賽心得
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-12/">
+                第 12 屆鐵人賽 · Day 25
+              </a>
+          </div>
+          <h1>Day25 - Ruby on Rails 中的 Sidekiq 的介紹與應用</h1>
+          
+          <div class="byline">
+            <time datetime="2020-09-30">2020.09.30</time>
+            <b></b>
+            11 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E5%A6%82%E4%BD%95%E5%AE%89%E8%A3%9D-1">
+                    如何安裝
+                  </a><a href="#%E5%AF%AB%E5%80%8B-worker-%E7%A2%BA%E8%AA%8D%E8%83%BD%E5%90%A6%E5%9F%B7%E8%A1%8C-1">
+                    寫個 Worker 確認能否執行
+                  </a><a href="#%E5%A6%82%E4%BD%95%E5%9F%B7%E8%A1%8C-1">
+                    如何執行
+                  </a><a class="sub" href="#sidekiq-%E5%95%9F%E5%8B%95%E6%88%90%E5%8A%9F%E7%95%AB%E9%9D%A2-1">
+                    Sidekiq 啟動成功畫面
+                  </a><a class="sub" href="#sidekiq-web-%E4%BB%8B%E9%9D%A2-1">
+                    Sidekiq Web 介面
+                  </a><a href="#%E6%8C%87%E5%AE%9A%E6%99%82%E9%96%93%E5%9F%B7%E8%A1%8C-sidekiq-1">
+                    指定時間執行 Sidekiq
+                  </a><a class="sub" href="#sidekiq-recurring-jobs-%E7%95%AB%E9%9D%A2-1">
+                    Sidekiq Recurring Jobs 畫面
+                  </a><a class="sub" href="#%E6%9B%B4%E5%A4%9A%E6%8C%87%E4%BB%A4-1">
+                    更多指令
+                  </a><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>Sidekiq 是 Ruby on Rails 中蠻常用的後台任務處理系統，上篇介紹了 <a href="https://github.com/resque/resque" target="_blank" rel="noopener">Resque</a> <a href="https://rubygems.org/gems/resque" target="_blank" rel="noopener">Gem</a>，已知這 2 套 Gem 相比，Sidekiq 的效能比較好...</p>
+<p>本身提供的 API 十分簡潔，連 Source Code 也是易於閱讀 (例如<a href="https://github.com/mperham/sidekiq/blob/master/lib/sidekiq/api.rb#L832" target="_blank" rel="noopener">這段</a>)，Sidekiq 分成 3 種版本 (開源、專業、企業版)，欲知差異可到<a href="https://sidekiq.org/" target="_blank" rel="noopener">官方網站往下滑</a>便能看到差異比較表，本文以 OSS (Open Source Software) 進行操作</p>
+<p>後續的文章會以此 <a href="https://github.com/River-Ye/ironman_12th_2020" target="_blank" rel="noopener">repo 作為範例</a></p>
+<h2 id="如何安裝-1"><span id="如何安裝">如何安裝</span></h2>
+<p>放在 Gemfile 檔案中，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/14/commits/bab4a4792053fb940222518537b6787949aa3780" target="_blank" rel="noopener">commit</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Gemfile</span></span><br><span class="line">gem <span class="string">'sidekiq'</span>, <span class="string">'~&gt; 6.1'</span>, <span class="string">'&gt;= 6.1.2'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 記得要 bundle</span></span><br></pre></td></tr></table></figure></p>
+<p>加上 Web 介面，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/14/commits/bfd8065bca5c12388dfc0719677a33e5a9384189" target="_blank" rel="noopener">commit</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/routes.rb</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'sidekiq/web'</span></span><br><span class="line">mount Sidekiq::Web =&gt; <span class="string">'/sidekiq'</span></span><br></pre></td></tr></table></figure></p>
+<p>將 ActiveJob 改由 Sidekiq 處理，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/13/commits/1eda4b8920175c14e81e0e189b75755544388e3c" target="_blank" rel="noopener">commit</a></p>
+<p>備註: 預設情況下的佇列 (Queue) 的優先順序都為 <code>1</code>，下方 <code>['default', 1]</code> 和 <code>['mailers', 1]</code> 可縮寫成 <code>default</code> 和 <code>mailers</code><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/application.rb</span></span><br><span class="line">config.active_job.queue_adapter = <span class="symbol">:sidekiq</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># config/sidekiq.yml</span></span><br><span class="line"><span class="symbol">:concurrency</span>: <span class="number">10</span></span><br><span class="line"><span class="symbol">:queues</span><span class="symbol">:</span></span><br><span class="line">  - [<span class="string">'default'</span>, <span class="number">1</span>]</span><br><span class="line">  - [<span class="string">'mailers'</span>, <span class="number">1</span>]</span><br><span class="line"><span class="symbol">:timeout</span>: <span class="number">86400</span></span><br></pre></td></tr></table></figure></p>
+<h2 id="寫個-worker-確認能否執行-1"><span id="寫個-worker-確認能否執行">寫個 Worker 確認能否執行</span></h2>
+<p>可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/14/commits/81befca2d386a44d9378b6a51fa17d2a5eb696ed" target="_blank" rel="noopener">commit</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># app/controllers/users_controller.rb</span></span><br><span class="line">Api::CreateOrderWorker.perform_async(@user.id)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># app/worker/api/create_order_worker.rb</span></span><br><span class="line"><span class="class"><span class="keyword">module</span> <span class="title">Api</span></span></span><br><span class="line">  <span class="class"><span class="keyword">class</span> <span class="title">CreateOrderWorker</span></span></span><br><span class="line">    <span class="keyword">include</span> Sidekiq::Worker</span><br><span class="line">    sidekiq_options <span class="symbol">retry:</span> <span class="number">7</span>, <span class="symbol">dead:</span> <span class="literal">true</span>, <span class="symbol">queue:</span> <span class="string">'create_order_worker'</span></span><br><span class="line"></span><br><span class="line">    sidekiq_retry_in &#123; <span class="params">|count|</span> count + <span class="number">86_400</span> &#125;</span><br><span class="line"></span><br><span class="line">    sidekiq_retries_exhausted <span class="keyword">do</span> <span class="params">|msg, _ex|</span></span><br><span class="line">      subject = <span class="string">"[Api::CreateOrderWorker]Out of retries! <span class="subst">#&#123;msg[<span class="string">'class'</span>]&#125;</span> with <span class="subst">#&#123;msg[<span class="string">'args'</span>]&#125;</span>"</span></span><br><span class="line">      _message = <span class="string">"error: <span class="subst">#&#123;msg[<span class="string">'error_message'</span>]&#125;</span>"</span></span><br><span class="line">      FileLog.logger(<span class="string">'worker/api/create_order_worker.log'</span>).error(subject)</span><br><span class="line">      <span class="comment"># ...</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">perform</span><span class="params">(user_id)</span></span></span><br><span class="line">      logger.info <span class="string">"====== start ====== user_id: <span class="subst">#&#123;user_id&#125;</span>"</span></span><br><span class="line">      puts <span class="string">'hello world'</span></span><br><span class="line">      logger.info <span class="string">'====== done ======'</span></span><br><span class="line">    <span class="keyword">rescue</span> StandardError =&gt; e</span><br><span class="line">      logger.error <span class="string">"[Api::CreateOrderWorker] ERROR:\n <span class="subst">#&#123;e.inspect&#125;</span>\n <span class="subst">#&#123;e.backtrace&#125;</span>"</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    private</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">logger</span></span></span><br><span class="line">      FileLog.logger(<span class="string">'worker/api/create_order_worker.log'</span>)</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># config/sidekiq.yml</span></span><br><span class="line">  - [<span class="string">'create_order_worker'</span>, <span class="number">10</span>]</span><br></pre></td></tr></table></figure></p>
+<h2 id="如何執行-1"><span id="如何執行">如何執行</span></h2>
+<p>終端機輸入
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">sidekiq</span><br><span class="line"><span class="comment"># or</span></span><br><span class="line">bundle <span class="built_in">exec</span> sidekiq</span><br></pre></td></tr></table></figure></p>
+<h4 id="sidekiq-啟動成功畫面-1"><span id="sidekiq-啟動成功畫面">Sidekiq 啟動成功畫面</span></h4>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">bundle <span class="built_in">exec</span> sidekiq</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">               m,</span><br><span class="line">               `<span class="variable">$b</span></span><br><span class="line">          .ss,  $$:         .,d$</span><br><span class="line">          `$<span class="variable">$P</span>,d<span class="variable">$P</span><span class="string">'    .,md$P"'</span></span><br><span class="line">           ,$$$$<span class="variable">$b</span>/md$$<span class="variable">$P</span>^<span class="string">'</span></span><br><span class="line"><span class="string">         .d$$$$$$/$$$P'</span></span><br><span class="line">         $$^<span class="string">' `"/$$$'</span>       ____  _     _      _    _</span><br><span class="line">         $:     ,$$:       / ___|(_) __| | ___| | _(_) __ _</span><br><span class="line">         `b     :$$        \___ \| |/ _` |/ _ \ |/ / |/ _` |</span><br><span class="line">                $$:         ___) | | (_| |  __/   &lt;| | (_| |</span><br><span class="line">                $$         |____/|_|\__,_|\___|_|\_\_|\__, |</span><br><span class="line">              .d$$                                       |_|</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">2020-09-27T07:58:31.874Z pid=95276 tid=1z4c INFO: Booted Rails 6.0.3.3 application <span class="keyword">in</span> development environment</span><br><span class="line">2020-09-27T07:58:31.874Z pid=95276 tid=1z4c INFO: Running <span class="keyword">in</span> ruby 2.7.1p83 (2020-03-31 revision a0c7c23c9c) [x86_64-darwin19]</span><br><span class="line">2020-09-27T07:58:31.874Z pid=95276 tid=1z4c INFO: See LICENSE and the LGPL-3.0 <span class="keyword">for</span> licensing details.</span><br><span class="line">2020-09-27T07:58:31.874Z pid=95276 tid=1z4c INFO: Upgrade to Sidekiq Pro <span class="keyword">for</span> more features and support: https://sidekiq.org</span><br><span class="line">2020-09-27T07:58:31.874Z pid=95276 tid=1z4c INFO: Booting Sidekiq 6.1.2 with redis options &#123;&#125;</span><br><span class="line">2020-09-27T07:58:31.876Z pid=95276 tid=1z4c INFO: Starting processing, hit Ctrl-C to stop</span><br></pre></td></tr></table></figure></p>
+<p><img src="Yp4aEP5.png" alt></p>
+<h4 id="sidekiq-web-介面-1"><span id="sidekiq-web-介面">Sidekiq Web 介面</span></h4>
+<p><img src="8qJ5JkE.png" alt></p>
+<h2 id="指定時間執行-sidekiq-1"><span id="指定時間執行-sidekiq">指定時間執行 Sidekiq</span></h2>
+<p>需額外安裝擴充套件 <code>sidekiq-scheduler</code> <a href="https://rubygems.org/gems/sidekiq-scheduler" target="_blank" rel="noopener">Gem</a>，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/14/commits/cf71dd3c9287afb574c9113ef0747562fdcdb89b" target="_blank" rel="noopener">commit</a></p>
+<p>備註: 可參考 <a href="https://github.com/moove-it/sidekiq-scheduler" target="_blank" rel="noopener">sidekiq-scheduler GitHub 官方文件</a><br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Gemfile</span></span><br><span class="line">gem <span class="string">'sidekiq-scheduler'</span>, <span class="string">'~&gt; 3.0'</span>, <span class="string">'&gt;= 3.0.1'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 記得要 bundle</span></span><br></pre></td></tr></table></figure></p>
+<p>相關設定及範例如下，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/14/commits/bf2cacbec70e6c56c0a11c3dbef40a2436779e29" target="_blank" rel="noopener">commit</a></p>
+<p>備註: 對 <a href="https://zh.wikipedia.org/wiki/Cron" target="_blank" rel="noopener">Cron</a> 不熟悉的話，可看 Wiki 說明，並搭配 <a href="https://crontab.guru/" target="_blank" rel="noopener">Crontab.guru</a> 這網站使用<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/application.rb</span></span><br><span class="line">Redis.exists_returns_integer = <span class="literal">true</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># config/routes.rb</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'sidekiq-scheduler/web'</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># config/sidekiq.yml</span></span><br><span class="line">  - [<span class="string">'scheduler'</span>, <span class="number">5</span>]</span><br><span class="line"></span><br><span class="line"><span class="symbol">:schedule</span><span class="symbol">:</span></span><br><span class="line">  <span class="symbol">CheckWorker:</span></span><br><span class="line">    <span class="symbol">cron:</span> <span class="string">'30 * * * *'</span></span><br><span class="line">    <span class="symbol">queue:</span> scheduler</span><br><span class="line">    <span class="symbol">enabled:</span> <span class="literal">true</span></span><br><span class="line">		</span><br><span class="line">		</span><br><span class="line"><span class="comment"># app/worker/check_worker.rb</span></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">CheckWorker</span></span></span><br><span class="line">  <span class="keyword">include</span> Sidekiq::Worker</span><br><span class="line">  sidekiq_options <span class="symbol">retry:</span> <span class="number">0</span>, <span class="symbol">queue:</span> <span class="string">'check_worker'</span></span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">perform</span></span></span><br><span class="line">    puts <span class="string">'At minute 30.'</span></span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># 這範例是每整點的 30 分，會執行一次 CheckWorker</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="sidekiq-recurring-jobs-畫面-1"><span id="sidekiq-recurring-jobs-畫面">Sidekiq Recurring Jobs 畫面</span></h4>
+<p><img src="3XyK2tl.png" alt></p>
+<h4 id="更多指令-1"><span id="更多指令">更多指令</span></h4>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">sidekiq -h</span><br><span class="line"></span><br><span class="line">INFO: sidekiq [options]</span><br><span class="line">  -c, --concurrency INT            processor threads to use</span><br><span class="line">  -d, --daemon                     Daemonize process</span><br><span class="line">  -e, --environment ENV            Application environment</span><br><span class="line">  -g, --tag TAG                    Process tag <span class="keyword">for</span> procline</span><br><span class="line">  -q, --queue QUEUE[,WEIGHT]       Queues to process with optional weights</span><br><span class="line">  -r, --require [PATH|DIR]         Location of Rails application with workers or file to require</span><br><span class="line">  -t, --timeout NUM                Shutdown timeout</span><br><span class="line">  -v, --verbose                    Print more verbose output</span><br><span class="line">  -C, --config PATH                path to YAML config file</span><br><span class="line">  -L, --logfile PATH               path to writable logfile</span><br><span class="line">  -P, --pidfile PATH               path to pidfile</span><br><span class="line">  -V, --version                    Print version and <span class="built_in">exit</span></span><br><span class="line">  -h, --<span class="built_in">help</span>                       Show <span class="built_in">help</span></span><br></pre></td></tr></table></figure></p>
+<h2 id="參考資料-1"><span id="參考資料">參考資料</span></h2>
+<ol>
+<li><a href="http://railscasts.com/episodes/366-sidekiq" target="_blank" rel="noopener">RailsCasts - #366 Sidekiq</a></li>
+<li><a href="https://itw01.com/8ALH6EV.html" target="_blank" rel="noopener">在 Rails 專案中使用 Sidekiq 處理非同步任務</a></li>
+<li><a href="https://itw01.com/VUMREOT.html" target="_blank" rel="noopener">Sidekiq 如何處理非同步任務</a></li>
+</ol>
+<hr>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>Sidekiq 功能非常強大且容易上手，工作上蠻常使用，舉例來說，它的 <code>retry</code> 機制很實用，像打 API 建立訂單，若過程中發生錯誤的話，透過 <code>retry</code> 機制，能重新執行該 <code>job</code> (能設定 <code>retry</code> 上限、每次間隔時間、超過 <code>retry</code> 上限的話...)，並設定 Slack 與 Email 通知 (這部分要自己實作)，能即時知道發生異常，進而判斷要如何處理，本身的 Wiki 文件也很完整，且網路上有許多文章、影片 (ex: <a href="https://www.youtube.com/results?search_query=sidekiq" target="_blank" rel="noopener">Youtube</a> 等) 可以參考</p>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10246607" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10246607</a><br>
+medium 文章連結：<a href="https://link.medium.com/RPXFvaCabab" target="_blank" rel="noopener">https://link.medium.com/RPXFvaCabab</a><br>
+本文同步發布於 <a href="https://riverye.com/2020/09/30/Day25-Ruby-on-Rails-%E4%B8%AD%E7%9A%84-Sidekiq-%E7%9A%84%E4%BB%8B%E7%B4%B9%E8%88%87%E6%87%89%E7%94%A8/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/12th鐵人賽/">#12th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/rails-resque/">
+                <small>← 上一篇</small>
+                Day24 - Ruby on Rails 中的 Resque 的介紹與應用
+              </a>
+            <a class="next" href="/posts/rails-ffmpeg/">
+                <small>下一篇 →</small>
+                Day26 - Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day25 - Ruby on Rails 中的 Sidekiq 的介紹與應用" data-url="https://riverye.com/2020/09/30/Day25-Ruby-on-Rails-中的-Sidekiq-的介紹與應用/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

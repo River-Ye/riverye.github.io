@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day16 - 匯出 excel-應用篇 · 小菜的 Blog</title>
+    <meta name="description" content="不論是產各式報表，都與 Excel 脫離不了關係，產 Excel 屬於必備技能之一，以下示範如何產 Excel 檔 這邊以 axlsx Gem 做範例，也有其他 Gem 也能做到，像是 xlsxtream 等，可參考此 pr 直接用 axlsx 最新版本直接 bundle 的話，">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-excel-export/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day16 - 匯出 excel-應用篇 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="不論是產各式報表，都與 Excel 脫離不了關係，產 Excel 屬於必備技能之一，以下示範如何產 Excel 檔 這邊以 axlsx Gem 做範例，也有其他 Gem 也能做到，像是 xlsxtream 等，可參考此 pr 直接用 axlsx 最新版本直接 bundle 的話，">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-excel-export/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-excel-export" data-series="ithome-13" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                16 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-13/">
+              Rails 實戰與網站優化
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-13-intro/">
+                  <span>01</span>
+                  鐵人賽我又來囉
+                </a><a href="/posts/rails-console-editor/">
+                  <span>02</span>
+                  修改 Rails console edit 編輯模式
+                </a><a href="/posts/strip-attributes/">
+                  <span>03</span>
+                  Gem-strip_attributes 介紹與應用
+                </a><a href="/posts/activerecord-import/">
+                  <span>04</span>
+                  Gem-activerecord-import 批次建立介紹與應用
+                </a><a href="/posts/rails-paranoia/">
+                  <span>05</span>
+                  Gem-paranoia 軟刪除介紹與應用
+                </a><a href="/posts/sidekiq-monitoring/">
+                  <span>06</span>
+                  監控 Sidekiq 有無正常運作(或執行超過多久)
+                </a><a href="/posts/sidekiq-limit-fetch/">
+                  <span>07</span>
+                  Gem-sidekiq-limit_fetch 限制 sidekiq queue 執行數量
+                </a><a href="/posts/sidekiq-grouping/">
+                  <span>08</span>
+                  Gem-sidekiq-grouping 允許單個 sidekiq 處理多個相似(一樣)的 jobs
+                </a><a href="/posts/ruby-jwt/">
+                  <span>09</span>
+                  Gem-jwt 介紹與應用
+                </a><a href="/posts/rails-mobile-preview/">
+                  <span>10</span>
+                  如何用手機連 Ruby on Rails Local 開發中的專案
+                </a><a href="/posts/ruby-qr-generator/">
+                  <span>11</span>
+                  Gem-rqrcode 或 barby 產 QR Code
+                </a><a href="/posts/ruby-qr-reader/">
+                  <span>12</span>
+                  解析圖片中的 QR Code 資料
+                </a><a href="/posts/pdf-passwords/">
+                  <span>13</span>
+                  PDF 加密、解密的處理
+                </a><a href="/posts/pdf-watermarks/">
+                  <span>14</span>
+                  PDF 加浮水印
+                </a><a href="/posts/rails-pdf-export/">
+                  <span>15</span>
+                  匯出(下載) PDF
+                </a><a href="/posts/rails-excel-export/" aria-current="page">
+                  <span>16</span>
+                  匯出 excel-應用篇
+                </a><a href="/posts/rails-excel-export-tests/">
+                  <span>17</span>
+                  匯出 excel-測試篇
+                </a><a href="/posts/rails-excel-import/">
+                  <span>18</span>
+                  匯入 excel-應用篇
+                </a><a href="/posts/rails-excel-import-tests/">
+                  <span>19</span>
+                  匯入 excel-測試篇
+                </a><a href="/posts/twse-closing-prices/">
+                  <span>20</span>
+                  用 Ruby on Rails 抓臺灣證券交易所資料-每日收盤行情
+                </a><a href="/posts/twse-dividends/">
+                  <span>21</span>
+                  用 Ruby on Rails 抓臺灣證券交易所資料-除權除息計算結果表
+                </a><a href="/posts/twse-schema/">
+                  <span>22</span>
+                  用 Ruby on Rails 處理臺灣證券交易所資料-DB 設計
+                </a><a href="/posts/twse-prices-database/">
+                  <span>23</span>
+                  將臺灣證券交易所的每日收盤行情存入 DB
+                </a><a href="/posts/twse-dividends-database/">
+                  <span>24</span>
+                  將臺灣證券交易所的除權除息計算結果表存入 DB
+                </a><a href="/posts/twse-rake/">
+                  <span>25</span>
+                  透過 Rake 自動下載處理臺灣證券交易所的資料
+                </a><a href="/posts/rails-stock-indicators/">
+                  <span>26</span>
+                  用 Ruby on Rails 寫分析股票的技術指標
+                </a><a href="/posts/google-indexing/">
+                  <span>27</span>
+                  如何讓 Google 搜尋到你的網站
+                </a><a href="/posts/google-analytics/">
+                  <span>28</span>
+                  如何埋 GA (Google Analytics)
+                </a><a href="/posts/pagespeed-insights/">
+                  <span>29</span>
+                  透過 PageSpeed Insights 了解網站速度優化
+                </a><a href="/posts/ithome-13-retrospective/">
+                  <span>30</span>
+                  終於完賽的心得感言
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-13/">
+                第 13 屆鐵人賽 · Day 16
+              </a>
+          </div>
+          <h1>Day16 - 匯出 excel-應用篇</h1>
+          
+          <div class="byline">
+            <time datetime="2021-09-29">2021.09.29</time>
+            <b></b>
+            4 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E5%AF%A6%E4%BD%9C-1">
+                    實作
+                  </a><a class="sub" href="#%E5%BE%9E%E7%B6%B2%E9%A0%81%E4%B8%8B%E8%BC%89-1">
+                    從網頁下載
+                  </a><a class="sub" href="#%E7%94%A2%E7%9A%84-excel-%E5%85%A7%E5%AE%B9-1">
+                    產的 Excel 內容
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>不論是產各式報表，都與 Excel 脫離不了關係，產 Excel 屬於必備技能之一，以下示範如何產 Excel 檔</p>
+<h2 id="實作-1"><span id="實作">實作</span></h2>
+<p>這邊以 <a href="https://rubygems.org/gems/axlsx" target="_blank" rel="noopener">axlsx</a> Gem 做範例，也有其他 Gem 也能做到，像是 <a href="https://rubygems.org/gems/xlsxtream" target="_blank" rel="noopener">xlsxtream</a> 等，可參考此 <a href="https://github.com/River-Ye/ironman_13th_2021/pull/6" target="_blank" rel="noopener">pr</a></p>
+<p>直接用 <a href="https://rubygems.org/gems/axlsx" target="_blank" rel="noopener">axlsx</a> 最新版本直接 bundle 的話，會踩到雷，詳情，自己裝看看就知道了 XD</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Gemfile</span></span><br><span class="line"></span><br><span class="line">gem <span class="string">'rubyzip'</span>, <span class="string">'~&gt; 2.3'</span>, <span class="string">'&gt;= 2.3.2'</span></span><br><span class="line">gem <span class="string">'axlsx_rails'</span>, <span class="string">'~&gt; 0.6.1'</span></span><br><span class="line">gem <span class="string">'axlsx'</span>, <span class="symbol">git:</span> <span class="string">"https://github.com/randym/axlsx.git"</span>,</span><br><span class="line">             <span class="symbol">ref:</span> <span class="string">"c8ac844572b25fda358cc01d2104720c4c42f450"</span></span><br></pre></td></tr></table></figure></p>
+<p>將產 Excel 寫在 services，方便之後共用</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># app/services/shops_excel/generator.rb</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">module</span> <span class="title">ShopsExcel</span></span></span><br><span class="line">  <span class="class"><span class="keyword">class</span> <span class="title">Generator</span></span></span><br><span class="line">    TITLES = <span class="string">%w[商家名稱 信箱 備註]</span>.freeze</span><br><span class="line">    ROW_TYPES = %i[string string string].freeze</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">execute</span></span></span><br><span class="line">      shops = Shop.all</span><br><span class="line">      xlsx = Axlsx::Package.new</span><br><span class="line">      workbook = xlsx.workbook</span><br><span class="line">      workbook.add_worksheet(<span class="symbol">name:</span> <span class="string">'商家清單'</span>) <span class="keyword">do</span> <span class="params">|sheet|</span></span><br><span class="line">        sheet.add_row(TITLES)</span><br><span class="line">        shops.find_each <span class="keyword">do</span> <span class="params">|shop|</span></span><br><span class="line">          sheet.add_row(shop_row_data(shop), <span class="symbol">types:</span> ROW_TYPES)</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">      <span class="keyword">end</span></span><br><span class="line">      xlsx</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    private</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">def</span> <span class="title">shop_row_data</span><span class="params">(shop)</span></span></span><br><span class="line">      [</span><br><span class="line">        shop.name,</span><br><span class="line">        shop.email,</span><br><span class="line">        shop.note</span><br><span class="line">      ]</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config/routes.rb</span></span><br><span class="line"></span><br><span class="line">get <span class="symbol">:export_shops_xlsx</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># app/controllers/shops_controller.rb</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">export_shops_xlsx</span></span></span><br><span class="line">  <span class="comment"># 實務上，並不建議直接在 controller 直接產 Excel，若資料很多的話，使用者體驗會不好 (會等很久)</span></span><br><span class="line">  xlsx = ShopsExcel::Generator.new.execute</span><br><span class="line"></span><br><span class="line">  send_data(xlsx.to_stream.read, <span class="symbol">type:</span> <span class="string">'application/xlsx'</span>, <span class="symbol">filename:</span> <span class="string">'商家總表.xlsx'</span>)</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<p>若只是單純產一次就不會再產的話，可以在 <code>rails console</code> 直接下 code，如下</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># rails console</span></span><br><span class="line"></span><br><span class="line">xlsx = ShopsExcel::Generator.new.execute</span><br><span class="line">xlsx.use_shared_strings = <span class="literal">true</span></span><br><span class="line">xlsx_file = Rails.root.join(<span class="string">"data/test.xlsx"</span>)</span><br><span class="line">xlsx.serialize(xlsx_file)</span><br></pre></td></tr></table></figure></p>
+<h3 id="從網頁下載-1"><span id="從網頁下載">從網頁下載</span></h3>
+<p><img src="5hX8wyY.png" alt></p>
+<h3 id="產的-excel-內容-1"><span id="產的-excel-內容">產的 Excel 內容</span></h3>
+<p><img src="Y3Wu9vj.png" alt></p>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>產 Excel 其實不難，難的是產的資料內容過於複雜且多時，可能會關聯超多 Model 、多個工作表 (worksheet)，還要考量是否會 Memory Bloat</p>
+<p>實務上並不建議直接在 controller 直接產 Excel ，資料太多的話，使用者體驗會不好，會等很久，通常會放 sidekiq 處理，完成後，再寄信給使用者</p>
+<h2 id="參考資料-1"><span id="參考資料">參考資料</span></h2>
+<ol>
+<li><a href="https://github.com/randym/axlsx" target="_blank" rel="noopener">Axlsx GitHub</a></li>
+</ol>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10272151" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10272151</a><br>
+medium 文章連結：<a href="https://link.medium.com/GmNaDhwgQjb" target="_blank" rel="noopener">https://link.medium.com/GmNaDhwgQjb</a><br>
+本文同步發布於 <a href="http://riverye.com/2021/09/29/Day16-%E5%8C%AF%E5%87%BA-excel-%E6%87%89%E7%94%A8%E7%AF%87/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/13th鐵人賽/">#13th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/rails-pdf-export/">
+                <small>← 上一篇</small>
+                Day15 - 匯出(下載) PDF
+              </a>
+            <a class="next" href="/posts/rails-excel-export-tests/">
+                <small>下一篇 →</small>
+                Day17 - 匯出 excel-測試篇
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day16 - 匯出 excel-應用篇" data-url="https://riverye.com/2021/09/29/Day16-匯出-excel-應用篇/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

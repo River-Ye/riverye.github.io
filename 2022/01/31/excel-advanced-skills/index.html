@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>用 Ruby on Rails 幫 Excel 檔案加密、解密和欄位加上超連結、修改字形色彩 · 小菜的 Blog</title>
+    <meta name="description" content="延續 2021 鐵人賽這篇文章 (Day16 - 匯出 excel-應用篇)，進階介紹如行幫 Excel 檔案加密/解密，還有幫欄位加上超連結、修改字形色彩、增加篩選、凍結第一列..等。 標題已經夠淺白，應該不用多說明吧 (笑 note: 延續 2021 鐵人賽的 repo 中的">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-excel-encryption/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="用 Ruby on Rails 幫 Excel 檔案加密、解密和欄位加上超連結、修改字形色彩 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="延續 2021 鐵人賽這篇文章 (Day16 - 匯出 excel-應用篇)，進階介紹如行幫 Excel 檔案加密/解密，還有幫欄位加上超連結、修改字形色彩、增加篩選、凍結第一列..等。 標題已經夠淺白，應該不用多說明吧 (笑 note: 延續 2021 鐵人賽的 repo 中的">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-excel-encryption/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-excel-encryption" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/categories/教學文/">教學文</a>
+          </div>
+          <h1>用 Ruby on Rails 幫 Excel 檔案加密、解密和欄位加上超連結、修改字形色彩</h1>
+          
+          <div class="byline">
+            <time datetime="2022-01-31">2022.01.31</time>
+            <b></b>
+            11 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E8%AA%AA%E6%98%8E-1">
+                    說明
+                  </a><a class="sub" href="#demo-%E7%94%A8%E7%9A%84%E5%81%87%E8%B3%87%E6%96%99-excel-1">
+                    demo 用的假資料 Excel
+                  </a><a href="#excel-%E5%8A%A0%E5%AF%86">
+                    Excel 加密
+                  </a><a href="#%E4%BD%BF%E7%94%A8-%E4%BE%86%E5%8A%A0%E5%AF%86">
+                    使用  來加密
+                  </a><a href="#excel-%E5%8A%A0%E5%AF%86%E8%A7%A3%E5%AF%86-%E5%8F%A6%E4%B8%80%E5%80%8B%E6%96%B9%E6%B3%95">
+                    Excel 加密/解密 (另一個方法)
+                  </a><a href="#%E4%BD%BF%E7%94%A8-%E9%80%B2%E8%A1%8C%E5%8A%A0%E5%AF%86-%E8%A7%A3%E5%AF%86-excel-%E6%AA%94%E6%A1%88">
+                    使用  進行加密/解密 Excel 檔案
+                  </a><a class="sub" href="#%E8%A3%9C%E5%85%85-%E9%9A%A8%E6%A9%9F%E7%94%A2%E5%AF%86%E7%A2%BC-1">
+                    補充: 隨機產密碼
+                  </a><a href="#%E5%B9%AB-excel-%E6%AC%84%E4%BD%8D%E5%8A%A0%E8%B6%85%E9%80%A3%E7%B5%90-%E4%BF%AE%E6%94%B9%E5%AD%97%E5%BD%A2%E8%89%B2%E5%BD%A9%E7%AD%89">
+                    幫 Excel 欄位加超連結、修改字形色彩...等
+                  </a><a href="#%E5%A2%9E%E5%8A%A0%E8%B6%85%E9%80%A3%E7%B5%90-hyperlink-1">
+                    增加超連結 (hyperlink)
+                  </a><a href="#%E5%A2%9E%E5%8A%A0%E7%AF%A9%E9%81%B8%E3%80%81%E5%87%8D%E7%B5%90%E7%AC%AC%E4%B8%80%E5%88%97">
+                    增加篩選、凍結第一列
+                  </a><a href="#%E9%87%9D%E5%B0%8D%E6%9C%89%E8%B6%85%E9%80%A3%E7%B5%90%E6%AC%84%E4%BD%8D%EF%BC%8C%E6%94%B9%E6%88%90%E8%97%8D%E8%89%B2%E5%AD%97%E5%BD%A2%E8%89%B2%E5%BD%A9%E3%80%81%E5%8A%A0%E5%BA%95%E7%B7%9A">
+                    針對有超連結欄位，改成藍色字形色彩、加底線
+                  </a><a href="#%E8%A3%9C%E6%B8%AC%E8%A9%A6-1">
+                    補測試
+                  </a><a class="sub" href="#%E5%AF%A6%E9%9A%9B%E7%B5%90%E6%9E%9C-1">
+                    實際結果
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a><a href="#%E5%8F%83%E8%80%83%E6%96%87%E4%BB%B6-1">
+                    參考文件
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>延續 <a href="https://riverye.com/2021/09/29/Day16-%E5%8C%AF%E5%87%BA-excel-%E6%87%89%E7%94%A8%E7%AF%87/">2021 鐵人賽這篇文章 (Day16 - 匯出 excel-應用篇)</a>，進階介紹如行幫 Excel 檔案加密/解密，還有幫欄位加上超連結、修改字形色彩、增加篩選、凍結第一列..等。</p>
+<h2 id="說明-1"><span id="說明">說明</span></h2>
+<p>標題已經夠淺白，應該不用多說明吧 (笑</p>
+<p>note: 延續 2021 鐵人賽的 <a href="https://github.com/River-Ye/ironman_13th_2021/pull/6" target="_blank" rel="noopener">repo 中的範例</a></p>
+<h4 id="demo-用的假資料-excel-1"><span id="demo-用的假資料-excel">demo 用的假資料 Excel</span></h4>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 產一份 demo 用的假資料</span></span><br><span class="line"></span><br><span class="line">xlsx = ShopsExcel::Generator.new.execute</span><br><span class="line">xlsx.use_shared_strings = <span class="literal">true</span></span><br><span class="line">xlsx_file = Rails.root.join(<span class="string">'data/river_demo.xlsx'</span>)</span><br><span class="line">xlsx.serialize(xlsx_file) <span class="comment"># 裡面已經有 4 筆假資料</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="mzeYefq.png" alt></p>
+<h1><span id="excel-加密">Excel 加密</span></h1>
+<h2 id="使用-來加密"><span id="使用-secure-spreadsheet-來加密">使用  來加密</span></h2>
+<p><a href="https://github.com/ankane/secure-spreadsheet" target="_blank" rel="noopener">secure-spreadsheet 官方文件</a>很好上手，文字不多，很快就能看完<br>
+先安裝 <code>npm install -g secure-spreadsheet</code><br>
+若要針對 XLSX 加密(保護) 的話，CLI example</p>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">secure-spreadsheet --password secret --input-format xlsx &lt; input.xlsx &gt; output.xlsx</span><br></pre></td></tr></table></figure></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># rails console</span></span><br><span class="line"><span class="comment"># 使用 secure-spreadsheet 來加密</span></span><br><span class="line"></span><br><span class="line">input_xlsx_file = Rails.root.join(<span class="string">'data/river_demo.xlsx'</span>)</span><br><span class="line">password = <span class="string">'我是密碼-River'</span></span><br><span class="line">result, status = Open3.capture2(<span class="string">'secure-spreadsheet'</span>, <span class="string">'--password'</span>, password, <span class="string">'--input-format'</span>, <span class="string">'xlsx'</span>, <span class="symbol">stdin_data:</span> File.open(input_xlsx_file))</span><br><span class="line">encrypted_xlsx_file_path = input_xlsx_file.dirname.join(<span class="string">'river_demo_encrypted.xlsx'</span>) <span class="comment"># 加密後的檔案</span></span><br><span class="line">File.write(encrypted_xlsx_file_path, result)</span><br></pre></td></tr></table></figure></p>
+<p><img src="skDVo5x.png" alt></p>
+<p>看完上面後，有沒有很簡單，可惜這套僅支援加密<br>
+若同時有加密/解密需求的話，可參考以下另一個方法</p>
+<h1><span id="excel-加密解密-另一個方法">Excel 加密/解密 (另一個方法)</span></h1>
+<h2 id="使用-進行加密-解密-excel-檔案"><span id="使用-msoffice-進行加密解密-excel-檔案">使用  進行加密/解密 Excel 檔案</span></h2>
+<p><a href="https://github.com/herumi/msoffice" target="_blank" rel="noopener">msoffice 官方文件</a> 雖然寫是在 64-bit Windows 執行，但也有支援 Linux 喔!!</p>
+<p>note: 安裝方法請參照<a href="https://github.com/herumi/msoffice" target="_blank" rel="noopener">官方文件說明</a></p>
+<p>在 macOS 上實測加密/解密，是沒問題的!!</p>
+<p>以下示範如何解密 Excel 檔案，就不再贅述如何加密</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># rails console</span></span><br><span class="line"><span class="comment"># 假設 msoffice path 與 repo path 是同目錄名 (dirname)</span></span><br><span class="line"></span><br><span class="line">msoffice = Pathname.new(Dir.pwd).dirname.join(<span class="string">'msoffice'</span>, <span class="string">'bin'</span>, <span class="string">'msoffice-crypt.exe'</span>)</span><br><span class="line"><span class="comment"># or</span></span><br><span class="line">msoffice = Pathname.new(Dir.pwd).dirname.join(<span class="string">'msoffice/bin/msoffice-crypt.exe'</span>)</span><br><span class="line"></span><br><span class="line">input_xlsx_file = Rails.root.join(<span class="string">'data/river_demo.xlsx'</span>)</span><br><span class="line">encrypted_xlsx_file_path = input_xlsx_file.dirname.join(<span class="string">'river_demo_encrypted.xlsx'</span>)</span><br><span class="line">password = <span class="string">'我是密碼-River'</span></span><br><span class="line">decrypted_xlsx_file_path = input_xlsx_file.dirname.join(<span class="string">'river_demo_decrypted.xlsx'</span>) <span class="comment"># 解密後的檔案</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 解密 xlsx 檔案</span></span><br><span class="line"><span class="string">`<span class="subst">#&#123;msoffice&#125;</span> -d -p <span class="subst">#&#123;password&#125;</span> <span class="subst">#&#123;encrypted_xlsx_file_path&#125;</span> <span class="subst">#&#123;decrypted_xlsx_file_path&#125;</span>`</span></span><br></pre></td></tr></table></figure></p>
+<h3 id="補充-隨機產密碼-1"><span id="補充-隨機產密碼">補充: 隨機產密碼</span></h3>
+<p>若密碼要改成隨機產生 (包含數字、英文大小寫) 的話，以下幾種方法皆可產密碼</p>
+<p>隨機產的密碼，務必要存起來，不然加密後的 Excel 會不知道開啟的密碼 XD<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">$ openssl rand -base64 32</span><br><span class="line"></span><br><span class="line"><span class="comment"># macOS 需安裝 brew install pwgen</span></span><br><span class="line">$ pwgen 14 1 --symbols</span><br></pre></td></tr></table></figure></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ruby</span></span><br><span class="line"><span class="comment"># need require 'securerandom'</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'securerandom'</span></span><br><span class="line"></span><br><span class="line">SecureRandom.hex</span><br><span class="line">SecureRandom.base64</span><br><span class="line">SecureRandom.alphanumeric(<span class="number">20</span>) <span class="comment"># 20 為密碼長度</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="ETt4MNY.png" alt></p>
+<hr>
+<h1><span id="幫-excel-欄位加超連結-修改字形色彩等">幫 Excel 欄位加超連結、修改字形色彩...等</span></h1>
+<p>仍以上面 demo 資料為主(未加密的)<br>
+若需要幫已加上超連結的欄位資料，修改字形色彩、加粗體底線的話，這部分的範例，可參考此 <a href="https://github.com/River-Ye/ironman_13th_2021/pull/10" target="_blank" rel="noopener">pr</a></p>
+<h2 id="增加超連結-hyperlink-1"><span id="增加超連結-hyperlink">增加超連結 (hyperlink)</span></h2>
+<p>commit 寫比較完整，可參考此 <a href="https://github.com/River-Ye/ironman_13th_2021/pull/10/commits/850fbddad22152f877e36bcbab3407459cfa5f26" target="_blank" rel="noopener">commit</a>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># app/services/shops_excel/generator.rb</span></span><br><span class="line"></span><br><span class="line">LINK_PATTERN = <span class="regexp">/\A\[(.*)\]\((http.*)\)\z/</span> <span class="comment"># 針對資料 "[data](https://riverye.com/shops/id)"，過濾成 data 和 https://riverye.com/shops/id</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">check_link</span><span class="params">(row_data)</span></span></span><br><span class="line">  row_data.each_with_index.map <span class="keyword">do</span> <span class="params">|data, index|</span></span><br><span class="line">    <span class="keyword">if</span> data.is_a?(String) &amp;&amp; matched = data.match(LINK_PATTERN)</span><br><span class="line">      row_data[index] = matched[<span class="number">1</span>]</span><br><span class="line">      [index, matched[<span class="number">2</span>]]</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">  <span class="keyword">end</span>.compact</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">add_link</span><span class="params">(sheet, links, cur_row)</span></span></span><br><span class="line">  links.map <span class="keyword">do</span> <span class="params">|index, link|</span></span><br><span class="line">    sheet.add_hyperlink(<span class="symbol">location:</span> link, <span class="symbol">ref:</span> sheet.rows[cur_row.row_index].cells[index])</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<h2 id="增加篩選、凍結第一列"><span id="增加篩選-凍結第一列">增加篩選、凍結第一列</span></h2>
+<p>commit 寫比較完整，可參考此 <a href="https://github.com/River-Ye/ironman_13th_2021/pull/10/commits/1d0e45b6b665f22621689faca2c4edb5c80fb6eb" target="_blank" rel="noopener">commit</a>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># app/services/shops_excel/generator.rb</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 增加篩選</span></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">add_auto_filter</span><span class="params">(sheet)</span></span></span><br><span class="line">  number = TITLES.size - <span class="number">1</span></span><br><span class="line">  name = ((number % <span class="number">26</span>) + <span class="string">'A'</span>.ord).chr</span><br><span class="line">  excel_column_name =</span><br><span class="line">    <span class="keyword">if</span> number &lt; <span class="number">26</span></span><br><span class="line">      name</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">      (((number / <span class="number">26</span>) - <span class="number">1</span>) + <span class="string">'A'</span>.ord).chr + name</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">  sheet.auto_filter = <span class="string">"A1:<span class="subst">#&#123;excel_column_name&#125;</span>1"</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 凍結第一列</span></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">freeze_header</span><span class="params">(sheet)</span></span></span><br><span class="line">  sheet.sheet_view.pane <span class="keyword">do</span> <span class="params">|pane|</span></span><br><span class="line">    pane.top_left_cell = <span class="string">'B2'</span></span><br><span class="line">    pane.state = <span class="symbol">:frozen_split</span></span><br><span class="line">    pane.y_split = <span class="number">1</span></span><br><span class="line">    pane.x_split = <span class="number">0</span></span><br><span class="line">    pane.active_pane = <span class="symbol">:bottom_right</span></span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<h2 id="針對有超連結欄位，改成藍色字形色彩、加底線"><span id="針對有超連結欄位改成藍色字形色彩-加底線">針對有超連結欄位，改成藍色字形色彩、加底線</span></h2>
+<p>commit 寫比較完整，可參考此 <a href="https://github.com/River-Ye/ironman_13th_2021/pull/10/commits/ce1a12d4efbcfe7d18e368f6aae3bab8581accac" target="_blank" rel="noopener">commit</a>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># app/services/shops_excel/generator.rb</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">add_link</span><span class="params">(sheet, links, cur_row)</span></span></span><br><span class="line">  links.map <span class="keyword">do</span> <span class="params">|index, link|</span></span><br><span class="line">    ref = sheet.rows[cur_row.row_index].cells[index]</span><br><span class="line">    <span class="comment"># ref.r # A3</span></span><br><span class="line">    ref.color = <span class="string">'0000FF'</span> <span class="comment"># 藍色</span></span><br><span class="line">    ref.u = <span class="literal">true</span> <span class="comment"># 底線</span></span><br><span class="line">    sheet.add_hyperlink(<span class="symbol">location:</span> link, <span class="symbol">ref:</span> ref)</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<h2 id="補測試-1"><span id="補測試">補測試</span></h2>
+<p>commit 寫比較完整，可參考此 <a href="https://github.com/River-Ye/ironman_13th_2021/pull/10/commits/50b9c1d9f72a90fd84d3eb1193072a055d66662b" target="_blank" rel="noopener">commit</a></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># spec/services/shops_excel/generator_spec.rb</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 驗證: 超連結</span></span><br><span class="line">expect_hyperlink = [first_sheet.hyperlinks.first.location, first_sheet.hyperlinks.first.ref]</span><br><span class="line">expect(expect_hyperlink).to match_array(</span><br><span class="line">  [<span class="string">"https://riverye.com/shops/<span class="subst">#&#123;@shop.id&#125;</span>"</span>, <span class="string">'A2'</span>]</span><br><span class="line">)</span><br><span class="line"><span class="comment"># 驗證: 顏色</span></span><br><span class="line">expect(first_sheet.rows[<span class="number">1</span>].cells.map(&amp;<span class="symbol">:color</span>).map &#123; <span class="params">|d|</span> d&amp;.rgb &#125;).to match_array(</span><br><span class="line">  [<span class="string">'FF0000FF'</span>, <span class="literal">nil</span>, <span class="literal">nil</span>]</span><br><span class="line">)</span><br><span class="line"><span class="comment"># 驗證: 底線</span></span><br><span class="line">expect(first_sheet.rows[<span class="number">1</span>].cells.map(&amp;<span class="symbol">:u</span>)).to match_array(</span><br><span class="line">  [<span class="symbol">:single</span>, <span class="literal">nil</span>, <span class="literal">nil</span>]</span><br><span class="line">)</span><br></pre></td></tr></table></figure></p>
+<h3 id="實際結果-1"><span id="實際結果">實際結果</span></h3>
+<p><img src="NLdzsvQ.png" alt></p>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>原本是只打算寫如何幫 Excel 的 xlsx 檔案加密，想說都寫了，順便查下如何解密，若有更好的方法，歡迎留言和我說，謝謝!!</p>
+<p>寫加入超連結那段時，邊寫邊補資料 (原本就只是單純要寫如何加超連結，改字形色彩、下底線..等，是後來補的)，同時參考<a href="https://github.com/randym/axlsx/tree/master/examples" target="_blank" rel="noopener">官方範例</a>，網路搜尋下，也能查到許多可以參考的~</p>
+<h2 id="參考文件-1"><span id="參考文件">參考文件</span></h2>
+<ol>
+<li><a href="https://github.com/roo-rb/roo/issues/399" target="_blank" rel="noopener">Opening password-protected excel files? #399</a></li>
+<li><a href="https://github.com/randym/axlsx/tree/master/examples" target="_blank" rel="noopener">axlsx 官方文件</a></li>
+</ol>
+<hr>
+<p>medium 文章連結：<a href="https://link.medium.com/EAV6xgl0fnb" target="_blank" rel="noopener">https://link.medium.com/EAV6xgl0fnb</a><br>
+本文同步發布於 <a href="https://riverye.com/2022/01/31/excel-advanced-skills/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Ruby-on-Rails/">#Ruby on Rails</a><a href="/tags/Excel/">#Excel</a><a href="/tags/xlsx/">#xlsx</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="用 Ruby on Rails 幫 Excel 檔案加密、解密和欄位加上超連結、修改字形色彩" data-url="https://riverye.com/2022/01/31/excel-advanced-skills/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

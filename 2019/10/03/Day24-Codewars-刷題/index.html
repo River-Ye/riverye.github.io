@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day24 - Codewars 刷題 · 小菜的 Blog</title>
+    <meta name="description" content="題目看起來好理解，想下及翻閱 API 後， 透過組合技便能完成題目。 Codewars LV6 題目(Write Number in Expanded Form)： 影片解題： 答案： 本文同步發布於 小菜的 Blog https://riverye.com/">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/codewars-day-24/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day24 - Codewars 刷題 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="題目看起來好理解，想下及翻閱 API 後， 透過組合技便能完成題目。 Codewars LV6 題目(Write Number in Expanded Form)： 影片解題： 答案： 本文同步發布於 小菜的 Blog https://riverye.com/">
+    <meta property="og:image" content="https://riverye.com/art/code.svg">
+    <meta property="og:url" content="https://riverye.com/posts/codewars-day-24/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="codewars-day-24" data-series="ithome-11" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                24 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-11/">
+              Codewars 與 LeetCode 刷題筆記
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-11-intro/">
+                  <span>01</span>
+                  初生之犢不畏虎-參賽動機
+                </a><a href="/posts/leetcode-two-sum/">
+                  <span>02</span>
+                  從經典 LeetCode 開始吧 - Two Sum
+                </a><a href="/posts/codewars-next-perfect-square/">
+                  <span>03</span>
+                  換刷 Codewars - Find the next perfect square!
+                </a><a href="/posts/codewars-reverse-words/">
+                  <span>04</span>
+                  用 TDD 刷 Codewars - Reverse words
+                </a><a href="/posts/codewars-two-katas/">
+                  <span>05</span>
+                  要刷 1 題還是 2 題呢? 小孩子才做選擇，我全都要!!
+                </a><a href="/posts/codewars-which-are-in/">
+                  <span>06</span>
+                  週末來塊蛋糕吧~ Codewars - Which are in?
+                </a><a href="/posts/codewars-one-week/">
+                  <span>07</span>
+                  刷一週題目了，有變強一些嗎?
+                </a><a href="/posts/codewars-deadline/">
+                  <span>08</span>
+                  壓線前逼自己刷一題 Codewars
+                </a><a href="/posts/codewars-seven-minutes/">
+                  <span>09</span>
+                  連續刷題看 7 分鐘能刷幾題 Codewars
+                </a><a href="/posts/codewars-practice-pace/">
+                  <span>10</span>
+                  完成 1 / 3 鐵人賽，調整刷題步調繼續前進
+                </a><a href="/posts/codewars-day-11/">
+                  <span>11</span>
+                  刷題難度逐漸增強
+                </a><a href="/posts/codewars-day-12/">
+                  <span>12</span>
+                  刷題的標題好難想 (沒梗了 XD)
+                </a><a href="/posts/codewars-day-13/">
+                  <span>13</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-14/">
+                  <span>14</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-15/">
+                  <span>15</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-16/">
+                  <span>16</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-17/">
+                  <span>17</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-18/">
+                  <span>18</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-19/">
+                  <span>19</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-20/">
+                  <span>20</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-21/">
+                  <span>21</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-22/">
+                  <span>22</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-23/">
+                  <span>23</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-24/" aria-current="page">
+                  <span>24</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-25/">
+                  <span>25</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-26/">
+                  <span>26</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-27/">
+                  <span>27</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-28/">
+                  <span>28</span>
+                  Codewars 刷題
+                </a><a href="/posts/codewars-day-29/">
+                  <span>29</span>
+                  Codewars 刷題
+                </a><a href="/posts/ithome-11-retrospective/">
+                  <span>30</span>
+                  完賽是這種感覺啊
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-11/">
+                第 11 屆鐵人賽 · Day 24
+              </a>
+          </div>
+          <h1>Day24 - Codewars 刷題</h1>
+          
+          <div class="byline">
+            <time datetime="2019-10-03">2019.10.03</time>
+            <b></b>
+            2 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          
+        </header>
+        <article id="article" class="prose">
+    <p>題目看起來好理解，想下及翻閱 API 後，<br>
+透過組合技便能完成題目。</p>
+<p><a href="https://www.codewars.com/" target="_blank" rel="noopener">Codewars</a> LV6</p>
+<hr>
+<p><a href="https://www.codewars.com/kata/write-number-in-expanded-form/train/ruby" target="_blank" rel="noopener">題目(Write Number in Expanded Form)</a>：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Write Number <span class="keyword">in</span> Expanded Form</span><br><span class="line">You will be given a number <span class="keyword">and</span> you will need to <span class="keyword">return</span> it as a string <span class="keyword">in</span> Expanded Form. For <span class="symbol">example:</span></span><br><span class="line"></span><br><span class="line">expanded_form(<span class="number">12</span>); <span class="comment"># Should return '10 + 2'</span></span><br><span class="line">expanded_form(<span class="number">42</span>); <span class="comment"># Should return '40 + 2'</span></span><br><span class="line">expanded_form(<span class="number">70304</span>); <span class="comment"># Should return '70000 + 300 + 4'</span></span><br><span class="line"><span class="symbol">NOTE:</span> All numbers will be whole numbers greater than <span class="number">0</span>.</span><br></pre></td></tr></table></figure></p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">expanded_form</span><span class="params">(num)</span></span></span><br><span class="line">  <span class="comment"># Your code here</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">it <span class="string">"Example cases"</span> <span class="keyword">do</span></span><br><span class="line">  Test.assert_equals(expanded_form(<span class="number">12</span>), <span class="string">'10 + 2'</span>)</span><br><span class="line">  Test.assert_equals(expanded_form(<span class="number">42</span>), <span class="string">'40 + 2'</span>)</span><br><span class="line">  Test.assert_equals(expanded_form(<span class="number">70304</span>), <span class="string">'70000 + 300 + 4'</span>)</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<hr>
+<p>影片解題：
+<div class="video-container"><iframe src="//www.youtube.com/embed/CnN_tSVbUhI" frameborder="0" allowfullscreen></iframe></div></p>
+<hr>
+<p>答案：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Write Number in Expanded Form</span></span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">expanded_form</span><span class="params">(num)</span></span></span><br><span class="line">  num.to_s</span><br><span class="line">     .reverse</span><br><span class="line">     .chars</span><br><span class="line">     .map.with_index&#123;<span class="params">| x, i |</span> x == <span class="string">'0'</span> ? <span class="literal">nil</span> : x + <span class="string">'0'</span> * i &#125;.compact</span><br><span class="line">     .reverse</span><br><span class="line">     .join<span class="string">' + '</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<p>本文同步發布於 <a href="https://riverye.com/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/11th鐵人賽/">#11th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/codewars-day-23/">
+                <small>← 上一篇</small>
+                Day23 - Codewars 刷題
+              </a>
+            <a class="next" href="/posts/codewars-day-25/">
+                <small>下一篇 →</small>
+                Day25 - Codewars 刷題
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day24 - Codewars 刷題" data-url="https://riverye.com/2019/10/03/Day24-Codewars-刷題/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

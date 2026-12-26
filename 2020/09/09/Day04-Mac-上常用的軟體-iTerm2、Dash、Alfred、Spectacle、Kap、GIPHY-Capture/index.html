@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day04 - Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture) · 小菜的 Blog</title>
+    <meta name="description" content="以前是以 Windows 為主，寫程式後，變成以 Mac 為主，以下介紹 6 款個人覺得實用 Mac 的軟體，分別是 iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture 6 款 App 的 icon 圖 (謎之聲，未來「說不定」會寫一篇個">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/mac-developer-tools/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day04 - Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture) · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="以前是以 Windows 為主，寫程式後，變成以 Mac 為主，以下介紹 6 款個人覺得實用 Mac 的軟體，分別是 iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture 6 款 App 的 icon 圖 (謎之聲，未來「說不定」會寫一篇個">
+    <meta property="og:image" content="https://riverye.com/art/terminal.svg">
+    <meta property="og:url" content="https://riverye.com/posts/mac-developer-tools/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="mac-developer-tools" data-series="ithome-12" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                04 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-12/">
+              Linux 工具與 Rails 開發
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-12-intro/">
+                  <span>01</span>
+                  不免俗一定要來一下的參賽宣言
+                </a><a href="/posts/chrome-screenshots/">
+                  <span>02</span>
+                  Chrome 的小技巧 - 內建截圖功能
+                </a><a href="/posts/chrome-qr-code/">
+                  <span>03</span>
+                  Chrome 的小技巧 - 內建 URL 轉 QRcode
+                </a><a href="/posts/mac-developer-tools/" aria-current="page">
+                  <span>04</span>
+                  Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)
+                </a><a href="/posts/mac-shortcuts/">
+                  <span>05</span>
+                  Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+                </a><a href="/posts/linux-command-basics/">
+                  <span>06</span>
+                  一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)
+                </a><a href="/posts/linux-processes-disk/">
+                  <span>07</span>
+                  一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)
+                </a><a href="/posts/linux-text-tools/">
+                  <span>08</span>
+                  一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+                </a><a href="/posts/linux-search-encoding/">
+                  <span>09</span>
+                  一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)
+                </a><a href="/posts/linux-processes-network/">
+                  <span>10</span>
+                  一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+                </a><a href="/posts/linux-fzf-tldr/">
+                  <span>11</span>
+                  一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)
+                </a><a href="/posts/linux-cowsay-cmatrix/">
+                  <span>12</span>
+                  一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)
+                </a><a href="/posts/git-commands/">
+                  <span>13</span>
+                  一些 Git 指令
+                </a><a href="/posts/ruby-benchmark/">
+                  <span>14</span>
+                  在 Ruby 中使用 Benchmark 比較哪個方法比較快
+                </a><a href="/posts/request-inspection/">
+                  <span>15</span>
+                  如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例
+                </a><a href="/posts/rails-rubocop/">
+                  <span>16</span>
+                  Ruby on Rails 中的風格管理套件 RuboCop
+                </a><a href="/posts/ruby-awesome-print/">
+                  <span>17</span>
+                  Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀
+                </a><a href="/posts/rails-logger/">
+                  <span>18</span>
+                  Ruby on Rails 中的 Logger 紀錄的介紹與應用
+                </a><a href="/posts/rails-rspec/">
+                  <span>19</span>
+                  Ruby on Rails 測試篇 - RSpec
+                </a><a href="/posts/rails-cucumber/">
+                  <span>20</span>
+                  Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+                </a><a href="/posts/rails-n-plus-one/">
+                  <span>21</span>
+                  Ruby on Rails 中常見的 N+1 與解法
+                </a><a href="/posts/rails-race-conditions/">
+                  <span>22</span>
+                  Ruby on Rails 中的 Race Condition
+                </a><a href="/posts/rails-redis/">
+                  <span>23</span>
+                  Ruby on Rails 中的 Redis 的介紹與應用
+                </a><a href="/posts/rails-resque/">
+                  <span>24</span>
+                  Ruby on Rails 中的 Resque 的介紹與應用
+                </a><a href="/posts/rails-sidekiq/">
+                  <span>25</span>
+                  Ruby on Rails 中的 Sidekiq 的介紹與應用
+                </a><a href="/posts/rails-ffmpeg/">
+                  <span>26</span>
+                  Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+                </a><a href="/posts/rails-foreman/">
+                  <span>27</span>
+                  Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+                </a><a href="/posts/rails-slack/">
+                  <span>28</span>
+                  Ruby on Rails 中串 Slack 通知
+                </a><a href="/posts/ruby-struct-openstruct/">
+                  <span>29</span>
+                  Ruby 中的 Struct 與 OpenStruct
+                </a><a href="/posts/ithome-12-retrospective/">
+                  <span>30</span>
+                  不免俗一定要來一下的完賽心得
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-12/">
+                第 12 屆鐵人賽 · Day 04
+              </a>
+          </div>
+          <h1>Day04 - Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)</h1>
+          
+          <div class="byline">
+            <time datetime="2020-09-09">2020.09.09</time>
+            <b></b>
+            5 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E8%BB%9F%E9%AB%94%E4%BB%8B%E7%B4%B9-1">
+                    軟體介紹
+                  </a><a class="sub" href="#iterm2-1">
+                    iTerm2
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Aiterm2">
+                    軟體名稱：iTerm2
+                  </a><a class="sub" href="#%E5%AE%98%E6%96%B9%E7%B6%B2%E7%AB%99%EF%BC%9A">
+                    官方網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9Amacos-%E4%B8%8A%E7%9A%84%E7%B5%82%E7%AB%AF%E6%A9%9F%E8%BB%9F%E9%AB%94%EF%BC%8C%E5%A5%BD%E7%94%A8%E5%88%B0%E7%B6%B2%E8%B7%AF%E4%B8%8A%E5%B7%B2%E7%B6%93%E6%9C%89%E4%B8%80%E5%A0%86%E4%BB%8B%E7%B4%B9%E5%92%8C%E6%95%99%E5%AD%B8%E6%96%87%EF%BC%8C%E6%95%85%E7%9C%81%E7%95%A5%E4%BB%8B%E7%B4%B9-%E6%89%8D%E4%B8%8D%E6%98%AF%E6%88%91%E5%81%B7%E6%87%B6%E5%91%A2">
+                    軟體說明：MacOS 上的終端機軟體，好用到網路上已經有一堆介紹和教學文，故省略介紹 (才不是我偷懶呢
+                  </a><a class="sub" href="#dash-1">
+                    Dash
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Adash">
+                    軟體名稱：Dash
+                  </a><a class="sub" href="#%E5%AE%98%E6%96%B9%E7%B6%B2%E7%AB%99%EF%BC%9A-1">
+                    官方網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E6%94%AF%E6%8F%B4%E9%9B%A2%E7%B7%9A%E6%9F%A5%E8%A9%A2%E5%90%84%E7%A8%AE%E6%8A%80%E8%A1%93%E6%96%87%E4%BB%B6%EF%BC%8C%E5%A5%BD%E8%99%95%E6%98%AF%E6%9F%A5%E8%A9%A2%E4%BB%8B%E9%9D%A2%E4%B8%80%E8%87%B4">
+                    軟體說明：支援離線查詢各種技術文件，好處是查詢介面一致
+                  </a><a class="sub" href="#alfred-1">
+                    Alfred
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Aalfred">
+                    軟體名稱：Alfred
+                  </a><a class="sub" href="#%E5%AE%98%E6%96%B9%E7%B6%B2%E7%AB%99%EF%BC%9A-2">
+                    官方網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E5%8A%A0%E5%BC%B7%E7%89%88%E7%9A%84-spotlight%EF%BC%8C%E8%83%BD%E5%BF%AB%E9%80%9F%E9%96%8B%E5%95%9F%E6%83%B3%E8%A6%81%E5%95%9F%E5%8B%95%E7%9A%84%E8%BB%9F%E9%AB%94%E3%80%81%E6%AA%94%E6%A1%88%E3%80%81%E8%B3%87%E6%96%99%E5%A4%BE%EF%BC%8C%E4%B8%94%E8%83%BD%E7%95%B6%E8%A8%88%E7%AE%97%E6%A9%9F%E4%BD%BF%E7%94%A8%EF%BC%8C%E7%95%B6%E6%9C%AC%E5%9C%B0%E9%9B%BB%E8%85%A6%E6%9F%A5%E8%A9%A2%E4%B8%8D%E5%88%B0%E6%99%82%EF%BC%8C%E6%9C%83%E6%94%B9%E6%90%9C%E5%B0%8B">
+                    軟體說明：加強版的 Spotlight，能快速開啟想要啟動的軟體、檔案、資料夾，且能當計算機使用，當本地電腦查詢不到時，會改搜尋網路，非常好用!!!
+                  </a><a class="sub" href="#%E9%96%8B%E5%95%9F%E6%96%B9%E5%BC%8F%EF%BC%9A-option%EF%BC%88%E6%88%96-alt%EF%BC%89%E9%8D%B5-%E2%8C%A5-%E7%A9%BA%E7%99%BD%E9%8D%B5">
+                    開啟方式： Option（或 Alt）鍵 ⌥ + 空白鍵
+                  </a><a class="sub" href="#%E9%9B%A2%E9%96%8B%E6%96%B9%E5%BC%8F%EF%BC%9A-option%EF%BC%88%E6%88%96-alt%EF%BC%89%E9%8D%B5-%E2%8C%A5-%E7%A9%BA%E7%99%BD%E9%8D%B5-%E6%88%96-esc-%E6%88%96-%E6%BB%91%E9%BC%A0%E9%BB%9E%E5%85%B6%E4%BB%96%E5%8D%80%E5%9F%9F">
+                    離開方式： Option（或 Alt）鍵 ⌥ + 空白鍵 或 ESC 或 滑鼠點其他區域
+                  </a><a class="sub" href="#%E9%96%8B%E5%95%9F%E6%9C%AC%E5%9C%B0%E6%AA%94%E6%A1%88%E3%80%81%E8%B3%87%E6%96%99%E5%A4%BE%EF%BC%9A-find-%E6%AA%94%E6%A1%88%E5%90%8D%E7%A8%B1%E3%80%81%E8%B3%87%E6%96%99%E5%A4%BE%E5%90%8D%E7%A8%B1-or-open-%E6%AA%94%E6%A1%88%E5%90%8D%E7%A8%B1%E3%80%81%E8%B3%87%E6%96%99%E5%A4%BE%E5%90%8D%E7%A8%B1">
+                    開啟本地檔案、資料夾： find {檔案名稱、資料夾名稱} or open {檔案名稱、資料夾名稱}
+                  </a><a class="sub" href="#spectacle-1">
+                    Spectacle
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Aspectacle">
+                    軟體名稱：Spectacle
+                  </a><a class="sub" href="#%E5%AE%98%E6%96%B9%E7%B6%B2%E7%AB%99%EF%BC%9A-3">
+                    官方網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E5%BF%AB%E9%80%9F%E5%88%87%E5%89%B2%E8%A6%96%E7%AA%97%EF%BC%8C%E9%81%94%E5%88%B0-winodws-%E8%A6%96%E7%AA%97%E5%88%87%E5%89%B2%E7%9A%84%E6%95%88%E6%9E%9C">
+                    軟體說明：快速切割視窗，達到 Winodws 視窗切割的效果
+                  </a><a class="sub" href="#kap-1">
+                    Kap
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Akap">
+                    軟體名稱：Kap
+                  </a><a class="sub" href="#%E5%AE%98%E6%96%B9%E7%B6%B2%E7%AB%99%EF%BC%9A-4">
+                    官方網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E8%9E%A2%E5%B9%95%E9%8C%84%E5%BD%B1%E8%BB%9F%E9%AB%94%EF%BC%8C%E6%94%AF%E6%8F%B4%E8%BC%B8%E5%87%BA%E6%88%90-mp4%E3%80%81gif%E3%80%81webm%E3%80%81apng%EF%BC%8C%E5%8F%AF%E8%A8%AD%E5%AE%9A-30fps-%E6%88%96-60fps">
+                    軟體說明：螢幕錄影軟體，支援輸出成 MP4、GIF、WebM、APNG，可設定 30FPS 或 60FPS
+                  </a><a class="sub" href="#giphy-capture-1">
+                    GIPHY Capture
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Agiphy-capture">
+                    軟體名稱：GIPHY Capture
+                  </a><a class="sub" href="#%E5%AE%98%E6%96%B9%E7%B6%B2%E7%AB%99%EF%BC%9A-5">
+                    官方網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E8%9E%A2%E5%B9%95%E9%8C%84%E5%BD%B1%E8%BB%9F%E9%AB%94%EF%BC%8C%E6%94%AF%E6%8F%B4%E8%BC%B8%E5%87%BA%E6%88%90-mp4%E3%80%81gif">
+                    軟體說明：螢幕錄影軟體，支援輸出成 MP4、GIF
+                  </a><a href="#%E5%90%8C%E5%A0%B4%E5%8A%A0%E7%A2%BC">
+                    同場加碼
+                  </a><a href="#windows-%E4%B8%8A%E6%8E%A8%E8%96%A6%E7%9A%84%E8%BB%9F%E9%AB%94-1">
+                    Windows 上推薦的軟體
+                  </a><a class="sub" href="#wox-1">
+                    Wox
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Awox">
+                    軟體名稱：Wox
+                  </a><a class="sub" href="#%E5%AE%98%E7%B6%B2%E7%B6%B2%E7%AB%99%EF%BC%9A">
+                    官網網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E5%8A%A0%E5%BC%B7%E7%89%88-windows-%E5%B7%A5%E5%85%B7%E5%88%97%EF%BC%8C%E8%83%BD%E5%BF%AB%E9%80%9F%E9%96%8B%E5%95%9F%E7%A8%8B%E5%BC%8F%EF%BC%8C%E5%8F%8A%E7%95%B6%E4%BD%9C%E8%A8%88%E7%AE%97%E6%A9%9F%E4%BD%BF%E7%94%A8%EF%BC%8C%E6%87%B6%E4%BA%BA%E7%A6%8F%E9%9F%B3-xd">
+                    軟體說明：加強版 Windows 工具列，能快速開啟程式，及當作計算機使用，懶人福音 XD
+                  </a><a class="sub" href="#%E5%95%9F%E5%8B%95%E6%96%B9%E5%BC%8F%EF%BC%9A-alt-space-%E7%A9%BA%E7%99%BD%E9%8D%B5">
+                    啟動方式： Alt + space(空白鍵)
+                  </a><a class="sub" href="#%E9%9B%A2%E9%96%8B%E6%96%B9%E5%BC%8F%EF%BC%9A-esc">
+                    離開方式： ESC
+                  </a><a class="sub" href="#%E8%83%BD%E5%BF%AB%E9%80%9F%E9%96%8B%E5%95%9F%E6%AC%B2%E5%95%9F%E5%8B%95%E7%9A%84%E7%A8%8B%E5%BC%8F-1">
+                    能快速開啟欲啟動的程式
+                  </a><a class="sub" href="#wox-%E8%A8%AD%E5%AE%9A%E7%95%AB%E9%9D%A2-1">
+                    Wox 設定畫面
+                  </a><a class="sub" href="#%E7%95%B6%E8%A8%88%E7%AE%97%E6%A9%9F%E4%BD%BF%E7%94%A8%EF%BC%9A">
+                    當計算機使用：
+                  </a><a class="sub" href="#devdocs-1">
+                    DevDocs
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E5%90%8D%E7%A8%B1%EF%BC%9Adevdocs">
+                    軟體名稱：DevDocs
+                  </a><a class="sub" href="#%E5%AE%98%E7%B6%B2%E7%B6%B2%E7%AB%99%EF%BC%9A-1">
+                    官網網站：
+                  </a><a class="sub" href="#%E8%BB%9F%E9%AB%94%E8%AA%AA%E6%98%8E%EF%BC%9A%E8%83%BD%E5%BF%AB%E9%80%9F%E6%9F%A5%E8%A9%A2%E5%90%84%E7%A8%AE%E6%8A%80%E8%A1%93%E6%96%87%E4%BB%B6-ex-ruby-on-rails%E3%80%81javascript%E3%80%81vue-js%E3%80%81react-%E7%AD%89-%EF%BC%8C%E5%A5%BD%E8%99%95%E6%98%AF">
+                    軟體說明：能快速查詢各種技術文件(ex: Ruby on Rails、JavaScript、Vue.js、React...等)，好處是支援離線功能、操作畫面是一致的，且能將 Chrome 的擴充功能安裝在電腦桌面，獨立執行。
+                  </a><a class="sub" href="#%E5%A6%82%E4%BD%95%E5%9C%A8%E6%A1%8C%E9%9D%A2%E7%8D%A8%E7%AB%8B%E5%9F%B7%E8%A1%8C%E6%AD%A5%E9%A9%9F-1">
+                    如何在桌面獨立執行步驟
+                  </a><a href="#%E7%B5%90%E5%B0%BE-1">
+                    結尾
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>以前是以 Windows 為主，寫程式後，變成以 Mac 為主，以下介紹 6 款個人覺得實用 Mac 的軟體，分別是 iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture</p>
+<p>6 款 App 的 icon 圖
+<img src="MrKUe6z.png" alt></p>
+<h2 id="軟體介紹-1"><span id="軟體介紹">軟體介紹</span></h2>
+<h3 id="iterm2-1"><span id="iterm2">iTerm2</span></h3>
+<h4 id="軟體名稱：iterm2"><span id="軟體名稱iterm2">軟體名稱：iTerm2</span></h4>
+<h4 id="官方網站："><span id="官方網站httpsiterm2com">官方網站：</span></h4>
+<h4 id="軟體說明：macos-上的終端機軟體，好用到網路上已經有一堆介紹和教學文，故省略介紹-才不是我偷懶呢"><span id="軟體說明macos-上的終端機軟體好用到網路上已經有一堆介紹和教學文故省略介紹-才不是我偷懶呢">軟體說明：MacOS 上的終端機軟體，好用到網路上已經有一堆介紹和教學文，故省略介紹 <s>(才不是我偷懶呢</s></span></h4>
+<p>(謎之聲，未來「說不定」會寫一篇個人的設定介紹</p>
+<hr>
+<h3 id="dash-1"><span id="dash">Dash</span></h3>
+<h4 id="軟體名稱：dash"><span id="軟體名稱dash">軟體名稱：Dash</span></h4>
+<h4 id="官方網站：-1"><span id="官方網站httpskapelicomdash">官方網站：</span></h4>
+<h4 id="軟體說明：支援離線查詢各種技術文件，好處是查詢介面一致"><span id="軟體說明支援離線查詢各種技術文件好處是查詢介面一致">軟體說明：支援離線查詢各種技術文件，好處是查詢介面一致</span></h4>
+<p>軟體畫面
+<img src="iC76zVj.png" alt>
+設定畫面
+<img src="C5hMT13.png" alt></p>
+<p>(謎之聲，也有付費版，免費版會不定時跳視窗一下</p>
+<hr>
+<h3 id="alfred-1"><span id="alfred">Alfred</span></h3>
+<h4 id="軟體名稱：alfred"><span id="軟體名稱alfred">軟體名稱：Alfred</span></h4>
+<h4 id="官方網站：-2"><span id="官方網站httpswwwalfredappcom">官方網站：</span></h4>
+<h4 id="軟體說明：加強版的-spotlight，能快速開啟想要啟動的軟體、檔案、資料夾，且能當計算機使用，當本地電腦查詢不到時，會改搜尋"><span id="軟體說明加強版的-spotlight能快速開啟想要啟動的軟體-檔案-資料夾且能當計算機使用當本地電腦查詢不到時會改搜尋網路非常好用">軟體說明：加強版的 Spotlight，能快速開啟想要啟動的軟體、檔案、資料夾，且能當計算機使用，當本地電腦查詢不到時，會改搜尋網路，非常好用!!!</span></h4>
+<h4 id="開啟方式：-option（或-alt）鍵-⌥-空白鍵"><span id="開啟方式-option或-alt鍵-空白鍵">開啟方式： <code>Option（或 Alt）鍵 ⌥</code> + <code>空白鍵</code></span></h4>
+<h4 id="離開方式：-option（或-alt）鍵-⌥-空白鍵-或-esc-或-滑鼠點其他區域"><span id="離開方式-option或-alt鍵-空白鍵-或-esc-或-滑鼠點其他區域">離開方式： <code>Option（或 Alt）鍵 ⌥</code> + <code>空白鍵</code> 或 <code>ESC</code> 或 滑鼠點其他區域</span></h4>
+<h4 id="開啟本地檔案、資料夾：-find-檔案名稱、資料夾名稱-or-open-檔案名稱、資料夾名稱"><span id="開啟本地檔案-資料夾-find-檔案名稱-資料夾名稱-or-open-檔案名稱-資料夾名稱">開啟本地檔案、資料夾： <code>find {檔案名稱、資料夾名稱}</code> or <code>open {檔案名稱、資料夾名稱}</code></span></h4>
+<p>能快速開啟軟體<br>
+<img src="R2uEXna.png" alt></p>
+<p>當計算機使用<br>
+<img src="DDafaVp.png" alt></p>
+<p><code>find {檔案名稱、資料夾名稱}</code>，開啟符合條件的檔案或資料夾，以 Finder 形式開啟，非執行該檔案<br>
+<img src="6Gl3NKp.png" alt></p>
+<p><code>open {檔案名稱、資料夾名稱}</code>，開啟符合條件的檔案或資料夾，並開啟該檔案<br>
+<img src="CNidA11.png" alt></p>
+<p>當電腦中找不到符合的關鍵字時，會改建議搜尋網路<br>
+<img src="ot6Iy9n.png" alt></p>
+<p>(謎之聲，付費版功能會更多</p>
+<hr>
+<h3 id="spectacle-1"><span id="spectacle">Spectacle</span></h3>
+<h4 id="軟體名稱：spectacle"><span id="軟體名稱spectacle">軟體名稱：Spectacle</span></h4>
+<h4 id="官方網站：-3"><span id="官方網站httpswwwspectacleappcom">官方網站：</span></h4>
+<h4 id="軟體說明：快速切割視窗，達到-winodws-視窗切割的效果"><span id="軟體說明快速切割視窗達到-winodws-視窗切割的效果">軟體說明：快速切割視窗，達到 Winodws 視窗切割的效果</span></h4>
+<p>(謎之聲，Windows 本身就內建此功能 (<code>Win 鍵</code> + <code>方向鍵</code>，或滑鼠拖曳著視窗時，快速移動滑鼠時，也能做到切割視窗的效果，故 Windows 不需特別安裝類似軟體)</p>
+<p>Spectacle 預設就有各種視窗切割的快捷鍵，可自行調整快捷鍵</p>
+<p><img src="lWUPZtT.png" alt></p>
+<p><img src="Rf1dwm9.png" alt></p>
+<p>快速切換示意圖<br>
+<img src="mXCvI2u.gif" alt></p>
+<hr>
+<h3 id="kap-1"><span id="kap">Kap</span></h3>
+<h4 id="軟體名稱：kap"><span id="軟體名稱kap">軟體名稱：Kap</span></h4>
+<h4 id="官方網站：-4"><span id="官方網站httpsgetkapco">官方網站：</span></h4>
+<h4 id="軟體說明：螢幕錄影軟體，支援輸出成-mp4、gif、webm、apng，可設定-30fps-或-60fps"><span id="軟體說明螢幕錄影軟體支援輸出成-mp4-gif-webm-apng可設定-30fps-或-60fps">軟體說明：螢幕錄影軟體，支援輸出成 MP4、GIF、WebM、APNG，可設定 30FPS 或 60FPS</span></h4>
+<p>轉 GIF 示意圖<br>
+<img src="OylBQSd.gif" alt></p>
+<p><img src="WiMaITs.png" alt></p>
+<hr>
+<h3 id="giphy-capture-1"><span id="giphy-capture">GIPHY Capture</span></h3>
+<h4 id="軟體名稱：giphy-capture"><span id="軟體名稱giphy-capture">軟體名稱：GIPHY Capture</span></h4>
+<h4 id="官方網站：-5"><span id="官方網站httpsgiphycomappsgiphycapture">官方網站：</span></h4>
+<h4 id="軟體說明：螢幕錄影軟體，支援輸出成-mp4、gif"><span id="軟體說明螢幕錄影軟體支援輸出成-mp4-gif">軟體說明：螢幕錄影軟體，支援輸出成 MP4、GIF</span></h4>
+<p><img src="EuSh1YS.png" alt></p>
+<p>(謎之聲，你問我 Kap 和 GIPHY Capture 這 2 套不是功能類似嗎? 是啊，怎了嗎 XD<br>
+這 2 套都有在用，看當下想用哪一套 哈哈</p>
+<hr>
+<h1><span id="同場加碼">同場加碼</span></h1>
+<h2 id="windows-上推薦的軟體-1"><span id="windows-上推薦的軟體">Windows 上推薦的軟體</span></h2>
+<p>不能只偏心介紹 Mac 上的軟體，以下加碼 2 套實用的軟體給各位看官參考</p>
+<h3 id="wox-1"><span id="wox">Wox</span></h3>
+<h4 id="軟體名稱：wox"><span id="軟體名稱wox">軟體名稱：Wox</span></h4>
+<h4 id="官網網站："><span id="官網網站httpwwwwoxone">官網網站：</span></h4>
+<h4 id="軟體說明：加強版-windows-工具列，能快速開啟程式，及當作計算機使用，懶人福音-xd"><span id="軟體說明加強版-windows-工具列能快速開啟程式及當作計算機使用懶人福音-xd">軟體說明：加強版 Windows 工具列，能快速開啟程式，及當作計算機使用，懶人福音 XD</span></h4>
+<h4 id="啟動方式：-alt-space-空白鍵"><span id="啟動方式-alt-space空白鍵">啟動方式： <code>Alt + space(空白鍵)</code></span></h4>
+<h4 id="離開方式：-esc"><span id="離開方式-esc">離開方式： <code>ESC</code></span></h4>
+<h5 id="能快速開啟欲啟動的程式-1"><span id="能快速開啟欲啟動的程式">能快速開啟欲啟動的程式</span></h5>
+<p><img src="8TZIICa.png" alt></p>
+<h5 id="wox-設定畫面-1"><span id="wox-設定畫面">Wox 設定畫面</span></h5>
+<p><img src="wj8lgje.png" alt></p>
+<h5 id="當計算機使用："><span id="當計算機使用">當計算機使用：</span></h5>
+<p><img src="jmQDKdr.png" alt></p>
+<hr>
+<h3 id="devdocs-1"><span id="devdocs">DevDocs</span></h3>
+<h4 id="軟體名稱：devdocs"><span id="軟體名稱devdocs">軟體名稱：DevDocs</span></h4>
+<h4 id="官網網站：-1"><span id="官網網站httpsdevdocsio">官網網站：</span></h4>
+<h4 id="軟體說明：能快速查詢各種技術文件-ex-ruby-on-rails、javascript、vue-js、react-等-，好處是"><span id="軟體說明能快速查詢各種技術文件ex-ruby-on-rails-javascript-vuejs-react等好處是支援離線功能-操作畫面是一致的且能將-chrome-的擴充功能安裝在電腦桌面獨立執行">軟體說明：能快速查詢各種技術文件(ex: Ruby on Rails、JavaScript、Vue.js、React...等)，好處是支援離線功能、操作畫面是一致的，且能將 Chrome 的擴充功能安裝在電腦桌面，獨立執行。</span></h4>
+<h4 id="如何在桌面獨立執行步驟-1"><span id="如何在桌面獨立執行步驟">如何在桌面獨立執行步驟</span></h4>
+<ol>
+<li>至官方網站安裝 <a href="https://chrome.google.com/webstore/detail/devdocs/mnfehgbmkapmjnhcnbodoamcioleeooe" target="_blank" rel="noopener">Chrome 擴充功能</a><br>
+<img src="oKLDzM9.png" alt></li>
+<li>在 Chrome 網址列輸入「chrome://apps/」</li>
+<li>找到 DevDocs icon 後，對它點滑鼠右鍵</li>
+<li>選擇「在視窗中開啟」及「建立捷徑」</li>
+<li>桌面便會出現捷徑<br>
+<img src="4AykCkL.png" alt></li>
+<li>桌面啟動的畫面<br>
+<img src="Cz8uzV5.png" alt></li>
+</ol>
+<hr>
+<h2 id="結尾-1"><span id="結尾">結尾</span></h2>
+<p>可以發現，Windows 在我日常中，使用頻率逐漸下降 (標題不是 Mac 軟體嗎，怎一開口就是 Windows)，連相關介紹都是加碼才看的到 XD<br>
+後續文章會以 Mac 操作居多，時間來得及才會寫 Windows 操作或加碼的部分<br>
+然後，就算敲碗把碗敲破，也不見得會有 哈哈哈</p>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10235051" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10235051</a><br>
+medium 文章連結：<a href="https://link.medium.com/MtQHdCtkC9" target="_blank" rel="noopener">https://link.medium.com/MtQHdCtkC9</a><br>
+本文同步發布於 <a href="https://riverye.com/2020/09/09/Day04-Mac-%E4%B8%8A%E5%B8%B8%E7%94%A8%E7%9A%84%E8%BB%9F%E9%AB%94-iTerm2%E3%80%81Dash%E3%80%81Alfred%E3%80%81Spectacle%E3%80%81Kap%E3%80%81GIPHY-Capture/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/12th鐵人賽/">#12th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/chrome-qr-code/">
+                <small>← 上一篇</small>
+                Day03 - Chrome 的小技巧 - 內建 URL 轉 QRcode
+              </a>
+            <a class="next" href="/posts/mac-shortcuts/">
+                <small>下一篇 →</small>
+                Day05 - Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day04 - Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)" data-url="https://riverye.com/2020/09/09/Day04-Mac-上常用的軟體-iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY-Capture/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

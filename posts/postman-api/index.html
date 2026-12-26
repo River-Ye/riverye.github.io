@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>如何使用 Postman 測試 API · 小菜的 Blog</title>
+    <meta name="description" content="不論前後端在處理或串接 API 時，除了在瀏覽器測試外，透過 Postman 進行測試是非常地方便，這篇主要是紀錄如何使用，之後有人問時，就能請對方直接看這篇了 xd Windows 與 macOS 皆能到 Postman 官方網站下載，若不想安裝，也能使用 Postman 提供">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/postman-api/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="如何使用 Postman 測試 API · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="不論前後端在處理或串接 API 時，除了在瀏覽器測試外，透過 Postman 進行測試是非常地方便，這篇主要是紀錄如何使用，之後有人問時，就能請對方直接看這篇了 xd Windows 與 macOS 皆能到 Postman 官方網站下載，若不想安裝，也能使用 Postman 提供">
+    <meta property="og:image" content="https://riverye.com/art/rocket.svg">
+    <meta property="og:url" content="https://riverye.com/posts/postman-api/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="postman-api" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/tags/Postman/">Postman</a>
+          </div>
+          <h1>如何使用 Postman 測試 API</h1>
+          
+          <div class="byline">
+            <time datetime="2022-12-31">2022.12.31</time>
+            <b></b>
+            9 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E8%AA%AA%E6%98%8E-1">
+                    說明
+                  </a><a href="#%E5%9C%96%E6%96%87%E6%95%99%E5%AD%B8-1">
+                    圖文教學
+                  </a><a class="sub" href="#%E7%A4%BA%E7%AF%84%E7%94%A8-postman-http-get-%E4%B8%8D%E7%94%A8%E7%99%BB%E5%85%A5%E7%9A%84%E7%B6%B2%E7%AB%99-1">
+                    示範用 Postman HTTP GET - 不用登入的網站
+                  </a><a class="sub" href="#%E7%A4%BA%E7%AF%84%E7%94%A8-postman-http-post-%E8%A6%81%E7%99%BB%E5%85%A5%E7%9A%84%E7%B6%B2%E7%AB%99-1">
+                    示範用 Postman HTTP POST - 要登入的網站
+                  </a><a class="sub" href="#%E7%A4%BA%E7%AF%84%E6%89%93%E7%94%A8-swagger-%E5%BB%BA%E7%AB%8B%E7%9A%84%E7%B6%B2%E7%AB%99-1">
+                    示範打用 Swagger 建立的網站
+                  </a><a class="sub" href="#%E7%A4%BA%E7%AF%84%E7%94%A8-postman-http-get-%E6%89%93-cyberbiz-%E7%9A%84-api-1">
+                    示範用 Postman HTTP GET 打 CYBERBIZ 的 API
+                  </a><a class="sub" href="#%E7%A4%BA%E7%AF%84%E7%94%A8-postman-http-post-%E6%89%93-cyberbiz-%E7%9A%84-api-1">
+                    示範用 Postman HTTP POST 打 CYBERBIZ 的 API
+                  </a><a class="sub" href="#%E7%A4%BA%E7%AF%84%E7%94%A8-postman-%E6%89%93-line-notify-api-1">
+                    示範用 Postman 打 LINE Notify API
+                  </a><a class="sub" href="#%E8%8B%A5%E9%81%87%E5%88%B0%E9%9C%80%E8%A6%81%E5%A4%BE%E5%B8%B6-%E4%B8%8A%E5%82%B3-%E6%AA%94%E6%A1%88%E6%99%82">
+                    若遇到需要夾帶(上傳)檔案時
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>不論前後端在處理或串接 API 時，除了在瀏覽器測試外，透過 <a href="https://www.postman.com/" target="_blank" rel="noopener">Postman</a> 進行測試是非常地方便，這篇主要是紀錄如何使用，之後有人問時，就能請對方直接看這篇了 xd</p>
+<h2 id="說明-1"><span id="說明">說明</span></h2>
+<p>Windows 與 macOS 皆能到 <a href="https://www.postman.com/downloads/" target="_blank" rel="noopener">Postman</a> 官方網站下載，若不想安裝，也能使用 Postman 提供的 <a href="https://web.postman.co/" target="_blank" rel="noopener">web 版</a>，使用 web 版需要先註冊才能使用，介面大同小異，以下會以 macOS 操作為主</p>
+<p>Postman 有免費版與付費版，我自己是用免費版，需求已經夠我使用，若需求比較多，免費版 Postman 已經無法滿足需求，但又不想付費時，可以考慮用 <a href="https://hoppscotch.io/" target="_blank" rel="noopener">Hoppscotch</a> (原名是 <a href="https://postwoman.io/" target="_blank" rel="noopener">Postwoman</a>)，Hoppscotch 是<a href="https://github.com/hoppscotch/hoppscotch" target="_blank" rel="noopener">開源軟體</a>，介面操作上與 Postman 也很相似，也有提供 web 版可以操作</p>
+<p>note: 類似替代軟體蠻多的，就不多做贅述</p>
+<h2 id="圖文教學-1"><span id="圖文教學">圖文教學</span></h2>
+<p>對我來說，動手做學習效果最好，以下直接提供 HTTP GET、POST 的範例，以及遇到要登入的網站時，要如何用 Postman 打 API</p>
+<h3 id="示範用-postman-http-get-不用登入的網站-1"><span id="示範用-postman-http-get-不用登入的網站">示範用 Postman HTTP GET - 不用登入的網站</span></h3>
+<p>以 <a href="https://echo.hoppscotch.io" target="_blank" rel="noopener">https://echo.hoppscotch.io</a> 為例<br>
+測試完後，點 <code>&lt;/&gt;</code> icon 並選想要的程式語言範例 code (這超好用)<br>
+<img src="HTTP_GET_%E7%AF%84%E4%BE%8B-%E4%B8%8D%E7%94%A8%E7%99%BB%E5%85%A5%E7%9A%84%E7%B6%B2%E7%AB%99.png" alt></p>
+<h3 id="示範用-postman-http-post-要登入的網站-1"><span id="示範用-postman-http-post-要登入的網站">示範用 Postman HTTP POST - 要登入的網站</span></h3>
+<p>以 <a href="https://data.gov.tw/" target="_blank" rel="noopener">政府資料開放平臺</a> 的 <a href="https://data.gov.tw/user/subscriptions" target="_blank" rel="noopener">訂閱資料集清單</a> 為例</p>
+<p><div class="video-container"><iframe src="//www.youtube.com/embed/oHzn9hoq7QE" frameborder="0" allowfullscreen></iframe></div>
+在 Chrome 的開發者工具 (F12) 中，透過 Network 可以觀察網站打了哪些 endpoint<br>
+<img src="Chrome%E7%9A%84Network.png" alt></p>
+<h3 id="示範打用-swagger-建立的網站-1"><span id="示範打用-swagger-建立的網站">示範打用 Swagger 建立的網站</span></h3>
+<p>簡易說明: <a href="https://swagger.io/" target="_blank" rel="noopener">Swagger</a> 可用來自動產生 API 文件，蠻多提供 API 的網站是用 Swagger 建立的，看到下圖這類型風格的網站，很高機率都是用 Swagger 建立的</p>
+<p>圖中範例的網址: <a href="https://data.gcis.nat.gov.tw/resources/swagger/" target="_blank" rel="noopener">商工行政資料開放平臺 data.gcis.nat.gov.tw</a>
+<img src="Swagger_example.png" alt></p>
+<p>這邊以 <a href="https://www.cyberbiz.io/" target="_blank" rel="noopener">CYBERBIZ</a> 的 API 為例，可 Google 搜尋「CYBERBIZ API」即可找到<a href="https://www.cyberbiz.io/support/?p=20739" target="_blank" rel="noopener">相關文件與連結</a></p>
+<h3 id="示範用-postman-http-get-打-cyberbiz-的-api-1"><span id="示範用-postman-http-get-打-cyberbiz-的-api">示範用 Postman HTTP GET 打 CYBERBIZ 的 API</span></h3>
+<p>note: 範例中的網址與相關功能，若 CYBERBIZ 有更動或失效，則不另外更新影片<br>
+<div class="video-container"><iframe src="//www.youtube.com/embed/PGVPvpBPLi0" frameborder="0" allowfullscreen></iframe></div></p>
+<h3 id="示範用-postman-http-post-打-cyberbiz-的-api-1"><span id="示範用-postman-http-post-打-cyberbiz-的-api">示範用 Postman HTTP POST 打 CYBERBIZ 的 API</span></h3>
+<p>note: 範例中的網址與相關功能，若 CYBERBIZ 有更動或失效，則不另外更新影片<br>
+<div class="video-container"><iframe src="//www.youtube.com/embed/cJXictjQotU" frameborder="0" allowfullscreen></iframe></div></p>
+<p>以下是自己寫的 Ruby Class，方便可以用 POST (GET 就不寫了 xd)<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">require</span> <span class="string">'uri'</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'net/http'</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'digest'</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'base64'</span></span><br><span class="line"><span class="keyword">require</span> <span class="string">'openssl'</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">class</span> <span class="title">CyberbizApi</span></span></span><br><span class="line">  <span class="keyword">attr_reader</span> <span class="symbol">:username</span>, <span class="symbol">:secret</span></span><br><span class="line"></span><br><span class="line">  URL = <span class="string">'https://api.cyberbiz.co/v1/'</span>.freeze</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">initialize</span></span></span><br><span class="line">    @username = <span class="string">'your_username'</span></span><br><span class="line">    @secret = <span class="string">'your_secret'</span></span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">post</span><span class="params">(path, data)</span></span></span><br><span class="line">    send_request(<span class="symbol">:post</span>, path, data)</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">  private</span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">send_request</span><span class="params">(request_method, path, data)</span></span></span><br><span class="line">    uri = URI(URL + path)</span><br><span class="line">    uri.query = URI.encode_www_form(data)</span><br><span class="line">    http = init_http(uri)</span><br><span class="line">    request = build_request(request_method, uri, data)</span><br><span class="line">    send_request_and_return_response(http, request)</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">init_http</span><span class="params">(uri)</span></span></span><br><span class="line">    http = Net::HTTP.new(uri.host, uri.port)</span><br><span class="line">    http.use_ssl = uri.scheme == <span class="string">'https'</span></span><br><span class="line">    http</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">build_request</span><span class="params">(request_method, uri, data)</span></span></span><br><span class="line">    request =</span><br><span class="line">      <span class="keyword">case</span> request_method</span><br><span class="line">      <span class="keyword">when</span> <span class="symbol">:get</span></span><br><span class="line">        Net::HTTP::Get.new(uri.request_uri)</span><br><span class="line">      <span class="keyword">when</span> <span class="symbol">:post</span></span><br><span class="line">        Net::HTTP::Post.new(uri.request_uri)</span><br><span class="line">      <span class="keyword">end</span></span><br><span class="line">    setting_request(request, uri, data)</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">setting_request</span><span class="params">(request, uri, data)</span></span></span><br><span class="line">    request.content_type = <span class="string">'application/x-www-form-urlencoded'</span></span><br><span class="line">    request[<span class="string">'x-date'</span>] = Time.now.gmtime.strftime(<span class="string">'%a, %d %b %Y %T GMT'</span>)</span><br><span class="line">    request.body = uri.query</span><br><span class="line">    digest = Base64.strict_encode64(Digest::SHA256.digest(request.body))</span><br><span class="line">    request[<span class="string">'digest'</span>] = <span class="string">"SHA-256=<span class="subst">#&#123;digest&#125;</span>"</span></span><br><span class="line">    signature = generate_signature(request)</span><br><span class="line">    request[<span class="string">"authorization"</span>] = <span class="string">"hmac username=\"<span class="subst">#&#123;username&#125;</span>\", "</span>\</span><br><span class="line">                               <span class="string">"algorithm=\"hmac-sha256\", "</span>\</span><br><span class="line">                               <span class="string">"headers=\"x-date request-line digest\", "</span>\</span><br><span class="line">                               <span class="string">"signature=\"<span class="subst">#&#123;signature&#125;</span>\""</span></span><br><span class="line">    request</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">generate_signature</span><span class="params">(request)</span></span></span><br><span class="line">    x_date = request.to_hash[<span class="string">'x-date'</span>].first</span><br><span class="line">    digest = request.to_hash[<span class="string">'digest'</span>].first</span><br><span class="line">    sig_str = <span class="string">"x-date: <span class="subst">#&#123;x_date&#125;</span>\n<span class="subst">#&#123;request.method&#125;</span> <span class="subst">#&#123;request.path&#125;</span> HTTP/1.1\ndigest: <span class="subst">#&#123;digest&#125;</span>"</span></span><br><span class="line">    sha256_digest = OpenSSL::Digest.new(<span class="string">'sha256'</span>)</span><br><span class="line">    hmac_digest = OpenSSL::HMAC.digest(sha256_digest, secret, sig_str)</span><br><span class="line">    Base64.strict_encode64(hmac_digest)</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">  <span class="function"><span class="keyword">def</span> <span class="title">send_request_and_return_response</span><span class="params">(http, request)</span></span></span><br><span class="line">    response = http.request(request)</span><br><span class="line">    response.body</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure></p>
+<p>測試打「新增商品」<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">data = &#123;</span><br><span class="line">  <span class="symbol">title:</span> <span class="string">"test"</span>,</span><br><span class="line">  <span class="symbol">handle:</span> <span class="string">"hello"</span>,</span><br><span class="line">  <span class="symbol">published:</span> <span class="literal">true</span>,</span><br><span class="line">  <span class="symbol">price:</span> <span class="number">666</span>,</span><br><span class="line">  <span class="symbol">tax_type_id:</span> <span class="string">"inclusive_tax"</span>,</span><br><span class="line">&#125;</span><br><span class="line">response = CyberbizApi.new.post(<span class="string">'products'</span>, data)</span><br></pre></td></tr></table></figure></p>
+<h3 id="示範用-postman-打-line-notify-api-1"><span id="示範用-postman-打-line-notify-api">示範用 Postman 打 LINE Notify API</span></h3>
+<p>可參考之前寫的這篇
+<a href="https://riverye.com/2022/01/30/line-notify/#6-%E7%94%A8-postman-%E6%B8%AC%E8%A9%A6%E7%9C%8B%E7%9C%8B-1">用 Ruby 將訊息傳到 LINE 群組 (LINE Notify API)</a></p>
+<h3 id="若遇到需要夾帶-上傳-檔案時"><span id="若遇到需要夾帶上傳檔案時">若遇到需要夾帶(上傳)檔案時</span></h3>
+<p>Postman 有支援夾帶檔案
+<img src="Upload_file.png" alt></p>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>若對 Postman 不熟建議可以看上面的 Youtube 影片範例，可以到 Youtube 的網站觀看，都已經把時間戳寫好了，全部看完不用 5 分鐘</p>
+<p>千萬不要相信前端傳送的資料，通常後端會再次驗證資料，因為前端傳的資料能輕易被修改、自定義多傳參數到後端</p>
+<hr>
+<p>medium 文章連結：<a href="https://link.medium.com/ZdX8mEXVcwb" target="_blank" rel="noopener">https://link.medium.com/ZdX8mEXVcwb</a><br>
+本文同步發布於 <a href="https://riverye.com/2022/12/31/How-to-Test-APIs-with-Postman/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Postman/">#Postman</a><a href="/tags/API/">#API</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="如何使用 Postman 測試 API" data-url="https://riverye.com/2022/12/31/How-to-Test-APIs-with-Postman/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

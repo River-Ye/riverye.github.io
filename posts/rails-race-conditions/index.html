@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day22 - Ruby on Rails 中的 Race Condition · 小菜的 Blog</title>
+    <meta name="description" content="Race Condition 可翻譯成「競爭條件」，在中文版 Wiki 上看不懂的話，可看英文版 Wiki 的描述，會比較清楚，以下為白話文翻譯: 同筆資料同時被 2 thread 以上操作，導致結果的不正確 後續的文章會以此 repo 作為範例 以 Ruby on Rails ">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-race-conditions/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day22 - Ruby on Rails 中的 Race Condition · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="Race Condition 可翻譯成「競爭條件」，在中文版 Wiki 上看不懂的話，可看英文版 Wiki 的描述，會比較清楚，以下為白話文翻譯: 同筆資料同時被 2 thread 以上操作，導致結果的不正確 後續的文章會以此 repo 作為範例 以 Ruby on Rails ">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-race-conditions/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-race-conditions" data-series="ithome-12" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                22 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-12/">
+              Linux 工具與 Rails 開發
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-12-intro/">
+                  <span>01</span>
+                  不免俗一定要來一下的參賽宣言
+                </a><a href="/posts/chrome-screenshots/">
+                  <span>02</span>
+                  Chrome 的小技巧 - 內建截圖功能
+                </a><a href="/posts/chrome-qr-code/">
+                  <span>03</span>
+                  Chrome 的小技巧 - 內建 URL 轉 QRcode
+                </a><a href="/posts/mac-developer-tools/">
+                  <span>04</span>
+                  Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)
+                </a><a href="/posts/mac-shortcuts/">
+                  <span>05</span>
+                  Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵
+                </a><a href="/posts/linux-command-basics/">
+                  <span>06</span>
+                  一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)
+                </a><a href="/posts/linux-processes-disk/">
+                  <span>07</span>
+                  一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)
+                </a><a href="/posts/linux-text-tools/">
+                  <span>08</span>
+                  一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)
+                </a><a href="/posts/linux-search-encoding/">
+                  <span>09</span>
+                  一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)
+                </a><a href="/posts/linux-processes-network/">
+                  <span>10</span>
+                  一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)
+                </a><a href="/posts/linux-fzf-tldr/">
+                  <span>11</span>
+                  一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)
+                </a><a href="/posts/linux-cowsay-cmatrix/">
+                  <span>12</span>
+                  一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)
+                </a><a href="/posts/git-commands/">
+                  <span>13</span>
+                  一些 Git 指令
+                </a><a href="/posts/ruby-benchmark/">
+                  <span>14</span>
+                  在 Ruby 中使用 Benchmark 比較哪個方法比較快
+                </a><a href="/posts/request-inspection/">
+                  <span>15</span>
+                  如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例
+                </a><a href="/posts/rails-rubocop/">
+                  <span>16</span>
+                  Ruby on Rails 中的風格管理套件 RuboCop
+                </a><a href="/posts/ruby-awesome-print/">
+                  <span>17</span>
+                  Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀
+                </a><a href="/posts/rails-logger/">
+                  <span>18</span>
+                  Ruby on Rails 中的 Logger 紀錄的介紹與應用
+                </a><a href="/posts/rails-rspec/">
+                  <span>19</span>
+                  Ruby on Rails 測試篇 - RSpec
+                </a><a href="/posts/rails-cucumber/">
+                  <span>20</span>
+                  Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)
+                </a><a href="/posts/rails-n-plus-one/">
+                  <span>21</span>
+                  Ruby on Rails 中常見的 N+1 與解法
+                </a><a href="/posts/rails-race-conditions/" aria-current="page">
+                  <span>22</span>
+                  Ruby on Rails 中的 Race Condition
+                </a><a href="/posts/rails-redis/">
+                  <span>23</span>
+                  Ruby on Rails 中的 Redis 的介紹與應用
+                </a><a href="/posts/rails-resque/">
+                  <span>24</span>
+                  Ruby on Rails 中的 Resque 的介紹與應用
+                </a><a href="/posts/rails-sidekiq/">
+                  <span>25</span>
+                  Ruby on Rails 中的 Sidekiq 的介紹與應用
+                </a><a href="/posts/rails-ffmpeg/">
+                  <span>26</span>
+                  Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕
+                </a><a href="/posts/rails-foreman/">
+                  <span>27</span>
+                  Ruby on Rails 中使用 Foreman 打包所有要啟動的 server
+                </a><a href="/posts/rails-slack/">
+                  <span>28</span>
+                  Ruby on Rails 中串 Slack 通知
+                </a><a href="/posts/ruby-struct-openstruct/">
+                  <span>29</span>
+                  Ruby 中的 Struct 與 OpenStruct
+                </a><a href="/posts/ithome-12-retrospective/">
+                  <span>30</span>
+                  不免俗一定要來一下的完賽心得
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-12/">
+                第 12 屆鐵人賽 · Day 22
+              </a>
+          </div>
+          <h1>Day22 - Ruby on Rails 中的 Race Condition</h1>
+          
+          <div class="byline">
+            <time datetime="2020-09-27">2020.09.27</time>
+            <b></b>
+            8 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a class="sub" href="#%E5%B8%B8%E8%A6%8B%E6%83%85%E5%A2%83%E5%8F%AF%E8%83%BD%E6%9C%89-1">
+                    常見情境可能有:
+                  </a><a href="#%E5%A6%82%E4%BD%95%E9%87%8D%E7%8F%BE-race-condition-1">
+                    如何重現 Race Condition
+                  </a><a class="sub" href="#race-condition-%E6%9C%AC%E4%BA%BA-%E4%B8%8A%E8%BF%B0%E4%BE%8B%E5%AD%90%EF%BC%8C%E6%AF%8F%E6%AC%A1%E5%9F%B7%E8%A1%8C%EF%BC%8C%E5%BE%97%E5%88%B0%E7%B5%90%E6%9E%9C%E6%9C%83%E4%B8%8D%E5%90%8C">
+                    Race Condition 本人 (上述例子，每次執行，得到結果會不同)
+                  </a><a href="#%E5%A6%82%E4%BD%95%E8%99%95%E7%90%86-1">
+                    如何處理
+                  </a><a class="sub" href="#%E6%82%B2%E8%A7%80%E9%8E%96-pessimistic-locking-1">
+                    悲觀鎖 (Pessimistic locking)
+                  </a><a class="sub" href="#%E6%8E%92%E9%9A%8A%E7%AD%89%E5%BE%85%E7%95%AB%E9%9D%A2-1">
+                    排隊等待畫面
+                  </a><a class="sub" href="#%E6%A8%82%E8%A7%80%E9%8E%96-optimistic-locking-1">
+                    樂觀鎖 (Optimistic locking)
+                  </a><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p><a href="https://zh.wikipedia.org/wiki/%E7%AB%B6%E7%88%AD%E5%8D%B1%E5%AE%B3" target="_blank" rel="noopener">Race Condition</a> 可翻譯成「競爭條件」，在中文版 <a href="https://zh.wikipedia.org/wiki/%E7%AB%B6%E7%88%AD%E5%8D%B1%E5%AE%B3" target="_blank" rel="noopener">Wiki</a> 上看不懂的話，可看英文版 <a href="https://en.wikipedia.org/wiki/Race_condition" target="_blank" rel="noopener">Wiki</a> 的描述，會比較清楚，以下為白話文翻譯:</p>
+<blockquote>
+<p>同筆資料同時被 2 thread 以上操作，導致結果的不正確</p>
+</blockquote>
+<h3 id="常見情境可能有-1"><span id="常見情境可能有">常見情境可能有:</span></h3>
+<ol>
+<li>搶票系統、搶購限量商品時 (ex: 限量 100 張票，卻賣了 101 張)</li>
+<li>使用者送出資料時，剛好這時 server 負載較重 (處理比較慢)，使用者以為還沒處理完成，於是在前端連點，雖然 <code>model</code> 有做 <code>validates :email, uniqueness: true</code> ，但 DB 沒再次驗證，也有可能發生此問題  (可參考: <a href="https://ihower.tw/rails/activerecord-lifecycle.html" target="_blank" rel="noopener">ActiveRecord - 資料驗證及回呼</a>)</li>
+</ol>
+<p>後續的文章會以此 <a href="https://github.com/River-Ye/ironman_12th_2020" target="_blank" rel="noopener">repo 作為範例</a></p>
+<hr>
+<h2 id="如何重現-race-condition-1"><span id="如何重現-race-condition">如何重現 Race Condition</span></h2>
+<p>以 Ruby on Rails 為例，想看 Race Condition 本人的話</p>
+<p>在 <code>rails console</code> 貼上以下這段 (本文以此 <a href="https://github.com/River-Ye/ironman_12th_2020" target="_blank" rel="noopener">repo 作為範例</a>)<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 重現 Race Condition</span></span><br><span class="line"><span class="comment"># 一開始 Order.last.total_price = 0</span></span><br><span class="line">Order.last.update(<span class="symbol">total_price:</span> <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">threads = [<span class="number">100</span>, <span class="number">10</span>].map <span class="keyword">do</span> <span class="params">|n|</span></span><br><span class="line">  Thread.new <span class="keyword">do</span> <span class="params">|_t|</span></span><br><span class="line">    order = Order.last</span><br><span class="line">    order.total_price += n</span><br><span class="line">    order.save</span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line">threads.each(&amp;<span class="symbol">:join</span>)</span><br><span class="line">puts <span class="string">"預期結果是: 110, 實際結果是: <span class="subst">#&#123;Order.last.total_price&#125;</span>"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 預期結果是: 110, 實際結果是: 10</span></span><br><span class="line"><span class="comment"># 預期結果是: 110, 實際結果是: 100</span></span><br><span class="line"><span class="comment"># 預期結果是: 110, 實際結果是: 110</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 上述每次執行，實際結果會不一樣</span></span><br></pre></td></tr></table></figure></p>
+<h4 id="race-condition-本人-上述例子，每次執行，得到結果會不同"><span id="race-condition-本人-上述例子每次執行得到結果會不同">Race Condition 本人 (上述例子，每次執行，得到結果會不同)</span></h4>
+<p><img src="pL0vOzN.gif" alt>
+<div class="video-container"><iframe src="//www.youtube.com/embed/k7379m2_56A" frameborder="0" allowfullscreen></iframe></div></p>
+<h2 id="如何處理-1"><span id="如何處理">如何處理</span></h2>
+<p>將要進行操作的 table 先鎖住 (<a href="https://en.wikipedia.org/wiki/Lock_(computer_science)" target="_blank" rel="noopener">Lock</a>)，處理方式可分成 2 種：</p>
+<ol>
+<li>悲觀鎖 (Pessimistic locking)</li>
+<li>樂觀鎖 (Optimistic locking)</li>
+</ol>
+<h3 id="悲觀鎖-pessimistic-locking-1"><span id="悲觀鎖-pessimistic-locking">悲觀鎖 (Pessimistic locking)</span></h3>
+<p>悲觀鎖，如其名，不相信任何人，一次只允許一筆資料針對 table 操作，此時會先鎖住該 table (鎖又可分成表鎖、行鎖，這邊以行鎖為例)，避免被人竄改，其他人要操作只能等他被釋放後，才能進行操作</p>
+<p>白話文就是所有人排隊領號碼牌，叫號依序處理，能解決 Race Condition，但也會影響效能，畢竟一次只能處理一筆資料</p>
+<p>Ruby on Rails 中，悲觀鎖，可使用 <code>with_lock</code> 處理，實作方式如下:<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 悲觀鎖</span></span><br><span class="line"><span class="comment"># 一開始 Order.last.price = 0</span></span><br><span class="line">Order.last.update(<span class="symbol">total_price:</span> <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">threads = [<span class="number">100</span>, <span class="number">10</span>].map <span class="keyword">do</span> <span class="params">|n|</span></span><br><span class="line">  Thread.new <span class="keyword">do</span> <span class="params">|_t|</span></span><br><span class="line">    order = Order.last</span><br><span class="line">    order.with_lock <span class="keyword">do</span></span><br><span class="line">      order.total_price += n</span><br><span class="line">      order.save</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line">threads.each(&amp;<span class="symbol">:join</span>)</span><br><span class="line">puts <span class="string">"預期結果是: 110, 實際結果是: <span class="subst">#&#123;Order.last.total_price&#125;</span>"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 預期結果是: 110, 實際結果是: 110</span></span><br></pre></td></tr></table></figure></p>
+<p>上述確實解決了 Race Condition ，但變成其他人要排隊等待 (可看下方 GIF)，使用悲觀鎖需在效能與資料正確性之間做取捨，可依問題產生嚴重性、衍伸損失等進行綜合評估決定是否使用</p>
+<h4 id="排隊等待畫面-1"><span id="排隊等待畫面">排隊等待畫面</span></h4>
+<p><img src="gNwpDiO.gif" alt>
+<div class="video-container"><iframe src="//www.youtube.com/embed/6WMH5MfIdjM" frameborder="0" allowfullscreen></iframe></div>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 悲觀鎖</span></span><br><span class="line"><span class="comment"># 示範如何鎖住 table (行鎖)</span></span><br><span class="line"><span class="comment"># console 1</span></span><br><span class="line">Order.last.update(<span class="symbol">total_price:</span> <span class="number">0</span>)</span><br><span class="line">order = Order.last</span><br><span class="line">order.with_lock <span class="keyword">do</span></span><br><span class="line">  puts <span class="string">"total_price is <span class="subst">#&#123;order.total_price&#125;</span>"</span></span><br><span class="line">  order.total_price += <span class="number">10</span></span><br><span class="line">  byebug</span><br><span class="line">  order.save</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># console 2</span></span><br><span class="line">puts <span class="string">"total_price is <span class="subst">#&#123;Order.last.total_price&#125;</span>"</span></span><br><span class="line"><span class="comment"># 行鎖: 其他 Order 不受影響</span></span><br><span class="line">Order.first.update(<span class="symbol">total_price:</span> <span class="number">0</span>)</span><br><span class="line">Order.last.increment!(<span class="symbol">:total_price</span>)</span><br><span class="line"><span class="comment"># 此時應該會卡住，因為 console 1 with_lock 關係，需等 console 1 釋放 order 後， console 2 才能針對該筆資料進行操作</span></span><br><span class="line">puts <span class="string">"預期結果是: 11, 實際結果是: <span class="subst">#&#123;Order.last.total_price&#125;</span>"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 預期結果是: 11, 實際結果是: 11</span></span><br></pre></td></tr></table></figure></p>
+<h3 id="樂觀鎖-optimistic-locking-1"><span id="樂觀鎖-optimistic-locking">樂觀鎖 (Optimistic locking)</span></h3>
+<p>與悲觀鎖意思相反，認為資料不會頻繁被操作，因此允多人針對 table 操作，不代表我就爛什麼都不管，在 Ruby on Rails 中有提供 <code>lock_version</code> 這方法，可加在想使用樂觀鎖的 table 上，可參考此 <a href="https://github.com/River-Ye/ironman_12th_2020/pull/11/commits/cd1853d168d84bc6098efd0148138911335e8e50" target="_blank" rel="noopener">commit</a></p>
+<p>Ruby on Rail 中，樂觀鎖，可使用 <code>lock_version</code> 處理，實作方式如下:<br>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 樂觀鎖</span></span><br><span class="line"><span class="comment"># 一開始 Order.last.total_price = 0</span></span><br><span class="line">Order.last.update(<span class="symbol">total_price:</span> <span class="number">0</span>)</span><br><span class="line"><span class="keyword">begin</span></span><br><span class="line">  order1 = Order.last</span><br><span class="line">  order2 = Order.last</span><br><span class="line">  order1.total_price += <span class="number">10</span></span><br><span class="line">  order1.save</span><br><span class="line">  order2.total_price += <span class="number">100</span></span><br><span class="line">  order2.save <span class="comment"># ActiveRecord::StaleObjectError: Attempted to update a stale object: Order.</span></span><br><span class="line"><span class="keyword">rescue</span> ActiveRecord::StaleObjectError =&gt; e</span><br><span class="line">  <span class="comment"># 要自己處理異常</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line">puts <span class="string">"預期結果是: 10, 實際結果是: <span class="subst">#&#123;Order.last.reload.total_price&#125;</span>"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 預期結果是: 10, 實際結果是: 10</span></span><br></pre></td></tr></table></figure></p>
+<p><div class="video-container"><iframe src="//www.youtube.com/embed/EtrV-Xfg5NU" frameborder="0" allowfullscreen></iframe></div>
+樂觀鎖好處是能同時處理多筆資料，但錯誤的話，會收到 <code>ActiveRecord::StaleObjectError</code>，要自己處理，像是可以寫個 <code>retry</code> 或報錯誤訊息，讓工程師知道</p>
+<h2 id="參考資料-1"><span id="參考資料">參考資料</span></h2>
+<ol>
+<li><a href="https://rails.ruby.tw/active_record_querying.html#%E6%9B%B4%E6%96%B0%E6%99%82%E9%8E%96%E5%AE%9A%E8%A8%98%E9%8C%84" target="_blank" rel="noopener">Active Record 查詢 — Ruby on Rails 指南</a></li>
+<li><a href="https://mgleon08.github.io/blog/2017/11/01/optimistic-locking-and-pessimistic-locking/" target="_blank" rel="noopener">樂觀鎖 與 悲觀鎖 Optimistic Locking &amp; Pessimistic Locking</a></li>
+<li><a href="https://khiav223577.github.io/blog/2019/02/07/%E4%B8%8D%E4%BD%BF%E7%94%A8-lock-%E5%8F%88%E8%A6%81%E9%81%BF%E5%85%8D-race-condition%EF%BC%8C%E5%8F%AF%E8%83%BD%E5%97%8E%EF%BC%9F/" target="_blank" rel="noopener">不使用 lock 又要避免 race condition，可能嗎？</a></li>
+<li><a href="https://karolgalanciak.com/blog/2020/06/07/race-conditions-on-rails/" target="_blank" rel="noopener">Race Conditions on Rails</a></li>
+<li><a href="https://blog.niclin.tw/2020/09/11/avoids-race-condition-best-practice-in-ruby-on-rails-1/" target="_blank" rel="noopener">Rails 中避免 race condition 的最佳實踐(一)</a></li>
+<li><a href="https://blog.niclin.tw/2020/09/11/avoids-race-condition-best-practice-in-ruby-on-rails-2/" target="_blank" rel="noopener">Rails 中避免 race condition 的最佳實踐(一)</a></li>
+</ol>
+<hr>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>解決 Race Condition 後，需留意是否可能衍伸另個問題，像是 Deadlock 可看 Wiki <a href="https://zh.wikipedia.org/wiki/%E5%93%B2%E5%AD%B8%E5%AE%B6%E5%B0%B1%E9%A4%90%E5%95%8F%E9%A1%8C" target="_blank" rel="noopener">哲學家就餐問題</a> 這篇，推薦看上方參考資料，可看看不同大大們對於 Race Condition 的介紹與解法</p>
+<p>本篇特別感謝 David 、 Johnson(詹昇) 協助 (依英文字母順序排列)</p>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10244812" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10244812</a><br>
+medium 文章連結：<a href="https://link.medium.com/AUCVQnUb69" target="_blank" rel="noopener">https://link.medium.com/AUCVQnUb69</a><br>
+本文同步發布於 <a href="https://riverye.com/2020/09/27/Day22-Ruby-on-Rails-%E4%B8%AD%E7%9A%84-Race-Condition/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/12th鐵人賽/">#12th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/rails-n-plus-one/">
+                <small>← 上一篇</small>
+                Day21 - Ruby on Rails 中常見的 N+1 與解法
+              </a>
+            <a class="next" href="/posts/rails-redis/">
+                <small>下一篇 →</small>
+                Day23 - Ruby on Rails 中的 Redis 的介紹與應用
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day22 - Ruby on Rails 中的 Race Condition" data-url="https://riverye.com/2020/09/27/Day22-Ruby-on-Rails-中的-Race-Condition/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

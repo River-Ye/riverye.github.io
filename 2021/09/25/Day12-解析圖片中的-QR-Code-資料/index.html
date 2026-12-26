@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day12 - 解析圖片中的 QR Code 資料 · 小菜的 Blog</title>
+    <meta name="description" content="前篇講解如何產二維條碼 QR Code，這篇則是示範如何解析(解碼) QR Code，類似工具有 ZBar、ZXing..等，本篇以 ZBar 做示範 情境說明，打 API 取回的圖片、PDF 中，有包含 QR Code，需要解析 QR Code 的訊息內容 (這邊不示範如何截圖">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/ruby-qr-reader/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day12 - 解析圖片中的 QR Code 資料 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="前篇講解如何產二維條碼 QR Code，這篇則是示範如何解析(解碼) QR Code，類似工具有 ZBar、ZXing..等，本篇以 ZBar 做示範 情境說明，打 API 取回的圖片、PDF 中，有包含 QR Code，需要解析 QR Code 的訊息內容 (這邊不示範如何截圖">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/ruby-qr-reader/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="ruby-qr-reader" data-series="ithome-13" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                12 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-13/">
+              Rails 實戰與網站優化
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-13-intro/">
+                  <span>01</span>
+                  鐵人賽我又來囉
+                </a><a href="/posts/rails-console-editor/">
+                  <span>02</span>
+                  修改 Rails console edit 編輯模式
+                </a><a href="/posts/strip-attributes/">
+                  <span>03</span>
+                  Gem-strip_attributes 介紹與應用
+                </a><a href="/posts/activerecord-import/">
+                  <span>04</span>
+                  Gem-activerecord-import 批次建立介紹與應用
+                </a><a href="/posts/rails-paranoia/">
+                  <span>05</span>
+                  Gem-paranoia 軟刪除介紹與應用
+                </a><a href="/posts/sidekiq-monitoring/">
+                  <span>06</span>
+                  監控 Sidekiq 有無正常運作(或執行超過多久)
+                </a><a href="/posts/sidekiq-limit-fetch/">
+                  <span>07</span>
+                  Gem-sidekiq-limit_fetch 限制 sidekiq queue 執行數量
+                </a><a href="/posts/sidekiq-grouping/">
+                  <span>08</span>
+                  Gem-sidekiq-grouping 允許單個 sidekiq 處理多個相似(一樣)的 jobs
+                </a><a href="/posts/ruby-jwt/">
+                  <span>09</span>
+                  Gem-jwt 介紹與應用
+                </a><a href="/posts/rails-mobile-preview/">
+                  <span>10</span>
+                  如何用手機連 Ruby on Rails Local 開發中的專案
+                </a><a href="/posts/ruby-qr-generator/">
+                  <span>11</span>
+                  Gem-rqrcode 或 barby 產 QR Code
+                </a><a href="/posts/ruby-qr-reader/" aria-current="page">
+                  <span>12</span>
+                  解析圖片中的 QR Code 資料
+                </a><a href="/posts/pdf-passwords/">
+                  <span>13</span>
+                  PDF 加密、解密的處理
+                </a><a href="/posts/pdf-watermarks/">
+                  <span>14</span>
+                  PDF 加浮水印
+                </a><a href="/posts/rails-pdf-export/">
+                  <span>15</span>
+                  匯出(下載) PDF
+                </a><a href="/posts/rails-excel-export/">
+                  <span>16</span>
+                  匯出 excel-應用篇
+                </a><a href="/posts/rails-excel-export-tests/">
+                  <span>17</span>
+                  匯出 excel-測試篇
+                </a><a href="/posts/rails-excel-import/">
+                  <span>18</span>
+                  匯入 excel-應用篇
+                </a><a href="/posts/rails-excel-import-tests/">
+                  <span>19</span>
+                  匯入 excel-測試篇
+                </a><a href="/posts/twse-closing-prices/">
+                  <span>20</span>
+                  用 Ruby on Rails 抓臺灣證券交易所資料-每日收盤行情
+                </a><a href="/posts/twse-dividends/">
+                  <span>21</span>
+                  用 Ruby on Rails 抓臺灣證券交易所資料-除權除息計算結果表
+                </a><a href="/posts/twse-schema/">
+                  <span>22</span>
+                  用 Ruby on Rails 處理臺灣證券交易所資料-DB 設計
+                </a><a href="/posts/twse-prices-database/">
+                  <span>23</span>
+                  將臺灣證券交易所的每日收盤行情存入 DB
+                </a><a href="/posts/twse-dividends-database/">
+                  <span>24</span>
+                  將臺灣證券交易所的除權除息計算結果表存入 DB
+                </a><a href="/posts/twse-rake/">
+                  <span>25</span>
+                  透過 Rake 自動下載處理臺灣證券交易所的資料
+                </a><a href="/posts/rails-stock-indicators/">
+                  <span>26</span>
+                  用 Ruby on Rails 寫分析股票的技術指標
+                </a><a href="/posts/google-indexing/">
+                  <span>27</span>
+                  如何讓 Google 搜尋到你的網站
+                </a><a href="/posts/google-analytics/">
+                  <span>28</span>
+                  如何埋 GA (Google Analytics)
+                </a><a href="/posts/pagespeed-insights/">
+                  <span>29</span>
+                  透過 PageSpeed Insights 了解網站速度優化
+                </a><a href="/posts/ithome-13-retrospective/">
+                  <span>30</span>
+                  終於完賽的心得感言
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-13/">
+                第 13 屆鐵人賽 · Day 12
+              </a>
+          </div>
+          <h1>Day12 - 解析圖片中的 QR Code 資料</h1>
+          
+          <div class="byline">
+            <time datetime="2021-09-25">2021.09.25</time>
+            <b></b>
+            3 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E8%AA%AA%E6%98%8E-1">
+                    說明
+                  </a><a href="#%E5%AF%A6%E4%BD%9C-1">
+                    實作
+                  </a><a href="#%E7%AF%84%E4%BE%8B-qr-code-1">
+                    範例 QR Code
+                  </a><a href="#%E6%93%8D%E4%BD%9C%E7%AF%84%E4%BE%8B-1">
+                    操作範例
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>前篇講解如何產二維條碼 QR Code，這篇則是示範如何解析(解碼) QR Code，類似工具有 <a href="https://github.com/ZBar/ZBar" target="_blank" rel="noopener">ZBar</a>、<a href="https://github.com/zxing/zxing" target="_blank" rel="noopener">ZXing</a>..等，本篇以 ZBar 做示範</p>
+<h2 id="說明-1"><span id="說明">說明</span></h2>
+<p>情境說明，打 API 取回的圖片、PDF 中，有包含 QR Code，需要解析 QR Code 的訊息內容 (這邊不示範如何截圖指定位置，可用 <a href="https://github.com/rmagick/rmagick" target="_blank" rel="noopener">RMagick</a> 處理)</p>
+<h2 id="實作-1"><span id="實作">實作</span></h2>
+<p>需要安裝 <code>zbar</code>，也可以用 <a href="https://rubygems.org/gems/zbar" target="_blank" rel="noopener">zbar Gem</a>，這邊以 Homebrew 安裝為例</p>
+<p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># for macOS</span></span><br><span class="line">brew install zbar</span><br></pre></td></tr></table></figure></p>
+<p>先產一個 QR Code 的圖片檔，接著再用 <code>zbar</code> 來解析(編碼)</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 產一個 qr_code.png</span></span><br><span class="line">qrcode = RQRCode::QRCode.new(<span class="string">"https://riverye.com/"</span>)</span><br><span class="line">png = qrcode.as_png(<span class="symbol">size:</span> <span class="number">300</span>, <span class="symbol">border_modules:</span> <span class="number">2</span>, <span class="symbol">module_px_size:</span> <span class="number">2</span>)</span><br><span class="line">qrcode_path = Rails.root.join(<span class="string">"qrcode.png"</span>)</span><br><span class="line">IO.binwrite(qrcode_path, png.to_s)</span><br><span class="line"></span><br><span class="line"><span class="comment"># ---</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 解碼 qrcode.png</span></span><br><span class="line">qrcode_path = Rails.root.join(<span class="string">"qrcode.png"</span>)</span><br><span class="line">decoded_qrcode = <span class="string">`zbarimg <span class="subst">#&#123;qrcode_path&#125;</span>`</span>                    <span class="comment"># "QR-Code:https://riverye.com/\n"</span></span><br><span class="line">result = decoded_qrcode.gsub(<span class="string">"QR-Code:"</span>, <span class="string">""</span>).gsub(<span class="string">"/\n"</span>, <span class="string">""</span>) <span class="comment"># "https://riverye.com"</span></span><br></pre></td></tr></table></figure></p>
+<h2 id="範例-qr-code-1"><span id="範例-qr-code">範例 QR Code</span></h2>
+<p><img src="IW55kwR.png" alt></p>
+<h2 id="操作範例-1"><span id="操作範例">操作範例</span></h2>
+<p><img src="aQimKjK.png" alt></p>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>最初是使用 <a href="https://rubygems.org/gems/zxing_cpp" target="_blank" rel="noopener">zxing_cpp Gem</a> 處理，也能解決問題，但總下載次數與熱門 Gem 動輒數百萬、數千萬次數相比，算是比較冷門的 Gem。</p>
+<p>ZBar 與 ZXing 都能找到類似的 <a href="https://rubygems.org/" target="_blank" rel="noopener">Gem</a> 使用，有需要時，可以看哪個用比較上手~</p>
+<h2 id="參考資料-1"><span id="參考資料">參考資料</span></h2>
+<ol>
+<li><a href="https://github.com/ZBar/ZBar" target="_blank" rel="noopener">ZBar GitHub</a></li>
+<li><a href="https://github.com/zxing/zxing" target="_blank" rel="noopener">ZXing GitHub</a></li>
+</ol>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10264602" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10264602</a><br>
+medium 文章連結：<a href="https://link.medium.com/MDSrOdpGOjb" target="_blank" rel="noopener">https://link.medium.com/MDSrOdpGOjb</a><br>
+本文同步發布於 <a href="http://riverye.com/2021/09/25/Day12-%E8%A7%A3%E6%9E%90%E5%9C%96%E7%89%87%E4%B8%AD%E7%9A%84-QR-Code-%E8%B3%87%E6%96%99/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/13th鐵人賽/">#13th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/ruby-qr-generator/">
+                <small>← 上一篇</small>
+                Day11 - Gem-rqrcode 或 barby 產 QR Code
+              </a>
+            <a class="next" href="/posts/pdf-passwords/">
+                <small>下一篇 →</small>
+                Day13 - PDF 加密、解密的處理
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day12 - 解析圖片中的 QR Code 資料" data-url="https://riverye.com/2021/09/25/Day12-解析圖片中的-QR-Code-資料/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>所有文章 · 小菜的 Blog</title>
+    <meta name="description" content="River Ye 的技術筆記，分享 Ruby on Rails、Linux、伺服器架設與開發工具。">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/archives/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="所有文章 · 小菜的 Blog">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="River Ye 的技術筆記，分享 Ruby on Rails、Linux、伺服器架設與開發工具。">
+    <meta property="og:image" content="https://riverye.com/art/mail.svg">
+    <meta property="og:url" content="https://riverye.com/archives/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="listing">
+      <header class="section-heading">
+        <h1>所有文章</h1>
+        <span class="count" id="count">
+            118 篇
+          </span>
+      </header>
+      
+          
+          <div class="filter-bar">
+              <div class="archive-filter" data-field="tag">
+  <label for="tag-filter">標籤</label>
+  <div class="filter-input">
+    <input type="text" id="tag-filter" role="combobox" aria-expanded="false" aria-controls="tag-options" aria-autocomplete="list" inputmode="text" placeholder="搜尋標籤" autocomplete="off" spellcheck="false">
+    <button type="button" class="reset-choice" id="tag-clear" aria-label="清除標籤" hidden>
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+    </button>
+    <button type="button" class="toggle-list" aria-label="展開標籤選單" tabindex="-1">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 9l6 6 6-6"></path>
+</svg>
+    </button>
+    <div class="filter-list" hidden>
+      <ul id="tag-options" role="listbox" aria-label="標籤">
+        <li role="option" aria-selected="false" id="tag-option-0" data-value>
+            全部標籤
+          </li><li role="option" aria-selected="false" id="tag-option-1" data-value="Ubuntu">
+            Ubuntu
+          </li><li role="option" aria-selected="false" id="tag-option-2" data-value="mailcow">
+            mailcow
+          </li><li role="option" aria-selected="false" id="tag-option-3" data-value="Postman">
+            Postman
+          </li><li role="option" aria-selected="false" id="tag-option-4" data-value="API">
+            API
+          </li><li role="option" aria-selected="false" id="tag-option-5" data-value="抓包軟體">
+            抓包軟體
+          </li><li role="option" aria-selected="false" id="tag-option-6" data-value="網路封包擷取">
+            網路封包擷取
+          </li><li role="option" aria-selected="false" id="tag-option-7" data-value="Charles">
+            Charles
+          </li><li role="option" aria-selected="false" id="tag-option-8" data-value="Ruby">
+            Ruby
+          </li><li role="option" aria-selected="false" id="tag-option-9" data-value="Tor">
+            Tor
+          </li><li role="option" aria-selected="false" id="tag-option-10" data-value="Ruby on Rails">
+            Ruby on Rails
+          </li><li role="option" aria-selected="false" id="tag-option-11" data-value="Excel">
+            Excel
+          </li><li role="option" aria-selected="false" id="tag-option-12" data-value="xlsx">
+            xlsx
+          </li><li role="option" aria-selected="false" id="tag-option-13" data-value="curl">
+            curl
+          </li><li role="option" aria-selected="false" id="tag-option-14" data-value="LINE Notify">
+            LINE Notify
+          </li><li role="option" aria-selected="false" id="tag-option-15" data-value="13th鐵人賽">
+            13th鐵人賽
+          </li><li role="option" aria-selected="false" id="tag-option-16" data-value="Rails">
+            Rails
+          </li><li role="option" aria-selected="false" id="tag-option-17" data-value="RSpec">
+            RSpec
+          </li><li role="option" aria-selected="false" id="tag-option-18" data-value="Windows">
+            Windows
+          </li><li role="option" aria-selected="false" id="tag-option-19" data-value="Capybara">
+            Capybara
+          </li><li role="option" aria-selected="false" id="tag-option-20" data-value="selenium-webdriver">
+            selenium-webdriver
+          </li><li role="option" aria-selected="false" id="tag-option-21" data-value="12th鐵人賽">
+            12th鐵人賽
+          </li><li role="option" aria-selected="false" id="tag-option-22" data-value="Git">
+            Git
+          </li><li role="option" aria-selected="false" id="tag-option-23" data-value="GitHub">
+            GitHub
+          </li><li role="option" aria-selected="false" id="tag-option-24" data-value="預設模板">
+            預設模板
+          </li><li role="option" aria-selected="false" id="tag-option-25" data-value="轉職">
+            轉職
+          </li><li role="option" aria-selected="false" id="tag-option-26" data-value="工程師">
+            工程師
+          </li><li role="option" aria-selected="false" id="tag-option-27" data-value="軟體工程師">
+            軟體工程師
+          </li><li role="option" aria-selected="false" id="tag-option-28" data-value="IRB">
+            IRB
+          </li><li role="option" aria-selected="false" id="tag-option-29" data-value="Pry">
+            Pry
+          </li><li role="option" aria-selected="false" id="tag-option-30" data-value="rails console">
+            rails console
+          </li><li role="option" aria-selected="false" id="tag-option-31" data-value="sudo">
+            sudo
+          </li><li role="option" aria-selected="false" id="tag-option-32" data-value="no password">
+            no password
+          </li><li role="option" aria-selected="false" id="tag-option-33" data-value="Cloudflare">
+            Cloudflare
+          </li><li role="option" aria-selected="false" id="tag-option-34" data-value="Freenom">
+            Freenom
+          </li><li role="option" aria-selected="false" id="tag-option-35" data-value="Heroku">
+            Heroku
+          </li><li role="option" aria-selected="false" id="tag-option-36" data-value="Domain">
+            Domain
+          </li><li role="option" aria-selected="false" id="tag-option-37" data-value="Travis CI">
+            Travis CI
+          </li><li role="option" aria-selected="false" id="tag-option-38" data-value="Block">
+            Block
+          </li><li role="option" aria-selected="false" id="tag-option-39" data-value="Proc">
+            Proc
+          </li><li role="option" aria-selected="false" id="tag-option-40" data-value="Lambda">
+            Lambda
+          </li><li role="option" aria-selected="false" id="tag-option-41" data-value="terminal">
+            terminal
+          </li><li role="option" aria-selected="false" id="tag-option-42" data-value="git branch">
+            git branch
+          </li><li role="option" aria-selected="false" id="tag-option-43" data-value="Hexo">
+            Hexo
+          </li><li role="option" aria-selected="false" id="tag-option-44" data-value="導覽列">
+            導覽列
+          </li><li role="option" aria-selected="false" id="tag-option-45" data-value="站內搜尋">
+            站內搜尋
+          </li><li role="option" aria-selected="false" id="tag-option-46" data-value="Leetcode">
+            Leetcode
+          </li><li role="option" aria-selected="false" id="tag-option-47" data-value="刷題">
+            刷題
+          </li><li role="option" aria-selected="false" id="tag-option-48" data-value="BIOS">
+            BIOS
+          </li><li role="option" aria-selected="false" id="tag-option-49" data-value="Boot">
+            Boot
+          </li><li role="option" aria-selected="false" id="tag-option-50" data-value="UEFI">
+            UEFI
+          </li><li role="option" aria-selected="false" id="tag-option-51" data-value="Windows 10">
+            Windows 10
+          </li><li role="option" aria-selected="false" id="tag-option-52" data-value="部落格">
+            部落格
+          </li><li role="option" aria-selected="false" id="tag-option-53" data-value="Blog">
+            Blog
+          </li><li role="option" aria-selected="false" id="tag-option-54" data-value="domain">
+            domain
+          </li><li role="option" aria-selected="false" id="tag-option-55" data-value="Node.js">
+            Node.js
+          </li><li role="option" aria-selected="false" id="tag-option-56" data-value="postgresql">
+            postgresql
+          </li><li role="option" aria-selected="false" id="tag-option-57" data-value="11th鐵人賽">
+            11th鐵人賽
+          </li><li role="option" aria-selected="false" id="tag-option-58" data-value="gemfile">
+            gemfile
+          </li><li role="option" aria-selected="false" id="tag-option-59" data-value="form_with">
+            form_with
+          </li><li role="option" aria-selected="false" id="tag-option-60" data-value="self">
+            self
+          </li><li role="option" aria-selected="false" id="tag-option-61" data-value="spring">
+            spring
+          </li><li role="option" aria-selected="false" id="tag-option-62" data-value="string">
+            string
+          </li><li role="option" aria-selected="false" id="tag-option-63" data-value="object">
+            object
+          </li>
+      </ul>
+      <div id="tag-empty" role="status" hidden>
+        找不到符合的標籤
+      </div>
+    </div>
+  </div>
+</div>
+              <div class="archive-filter" data-field="year">
+  <label for="year-filter">年份</label>
+  <div class="filter-input">
+    <input type="text" id="year-filter" role="combobox" aria-expanded="false" aria-controls="year-options" aria-autocomplete="list" inputmode="numeric" placeholder="搜尋年份" autocomplete="off" spellcheck="false">
+    <button type="button" class="reset-choice" id="year-clear" aria-label="清除年份" hidden>
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+    </button>
+    <button type="button" class="toggle-list" aria-label="展開年份選單" tabindex="-1">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 9l6 6 6-6"></path>
+</svg>
+    </button>
+    <div class="filter-list" hidden>
+      <ul id="year-options" role="listbox" aria-label="年份">
+        <li role="option" aria-selected="false" id="year-option-0" data-value>
+            全部年份
+          </li><li role="option" aria-selected="false" id="year-option-1" data-value="2023">
+            2023
+          </li><li role="option" aria-selected="false" id="year-option-2" data-value="2022">
+            2022
+          </li><li role="option" aria-selected="false" id="year-option-3" data-value="2021">
+            2021
+          </li><li role="option" aria-selected="false" id="year-option-4" data-value="2020">
+            2020
+          </li><li role="option" aria-selected="false" id="year-option-5" data-value="2019">
+            2019
+          </li>
+      </ul>
+      <div id="year-empty" role="status" hidden>
+        找不到符合的年份
+      </div>
+    </div>
+  </div>
+</div>
+            </div>
+          <div id="rows">
+            <a href="/posts/mailcow-ubuntu/" class="row" data-tags="[&quot;Ubuntu&quot;,&quot;mailcow&quot;]">
+  <span class="kind">Ubuntu</span>
+  <strong>如何在 Ubuntu Server 用 mailcow 建置郵件伺服器</strong>
+  <time datetime="2023-08-15">2023.08.15</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ubuntu-server-install/" class="row" data-tags="[&quot;Ubuntu&quot;]">
+  <span class="kind">Ubuntu</span>
+  <strong>Ubuntu Server 安裝教學</strong>
+  <time datetime="2023-07-29">2023.07.29</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/postman-api/" class="row" data-tags="[&quot;Postman&quot;,&quot;API&quot;]">
+  <span class="kind">Postman</span>
+  <strong>如何使用 Postman 測試 API</strong>
+  <time datetime="2022-12-31">2022.12.31</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/capture-network-traffic/" class="row" data-tags="[&quot;抓包軟體&quot;,&quot;網路封包擷取&quot;,&quot;Charles&quot;]">
+  <span class="kind">教學文</span>
+  <strong>如何擷取電腦、手機的封包 (圖文教學)</strong>
+  <time datetime="2022-12-20">2022.12.20</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-tor-api/" class="row" data-tags="[&quot;Ruby&quot;,&quot;Tor&quot;]">
+  <span class="kind">Ruby</span>
+  <strong>在 Ruby 中用 Tor 打 API：如何隱藏真實 IP</strong>
+  <time datetime="2022-12-17">2022.12.17</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-excel-encryption/" class="row" data-tags="[&quot;Ruby on Rails&quot;,&quot;Excel&quot;,&quot;xlsx&quot;]">
+  <span class="kind">教學文</span>
+  <strong>用 Ruby on Rails 幫 Excel 檔案加密、解密和欄位加上超連結、修改字形色彩</strong>
+  <time datetime="2022-01-31">2022.01.31</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-line-notify/" class="row" data-tags="[&quot;Postman&quot;,&quot;Ruby&quot;,&quot;curl&quot;,&quot;LINE Notify&quot;]">
+  <span class="kind">Postman</span>
+  <strong>用 Ruby 將訊息傳到 LINE 群組 (LINE Notify API)</strong>
+  <time datetime="2022-01-30">2022.01.30</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ithome-13-retrospective/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day30 - 終於完賽的心得感言</strong>
+  <time datetime="2021-10-13">2021.10.13</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/pagespeed-insights/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day29 - 透過 PageSpeed Insights 了解網站速度優化</strong>
+  <time datetime="2021-10-12">2021.10.12</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/google-analytics/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day28 - 如何埋 GA (Google Analytics)</strong>
+  <time datetime="2021-10-11">2021.10.11</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/google-indexing/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day27 - 如何讓 Google 搜尋到你的網站</strong>
+  <time datetime="2021-10-10">2021.10.10</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-stock-indicators/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day26 - 用 Ruby on Rails 寫分析股票的技術指標</strong>
+  <time datetime="2021-10-09">2021.10.09</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/twse-rake/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day25 - 透過 Rake 自動下載處理臺灣證券交易所的資料</strong>
+  <time datetime="2021-10-08">2021.10.08</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/twse-dividends-database/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day24 - 將臺灣證券交易所的除權除息計算結果表存入 DB</strong>
+  <time datetime="2021-10-07">2021.10.07</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/twse-prices-database/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day23 - 將臺灣證券交易所的每日收盤行情存入 DB</strong>
+  <time datetime="2021-10-06">2021.10.06</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/twse-schema/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day22 - 用 Ruby on Rails 處理臺灣證券交易所資料-DB 設計</strong>
+  <time datetime="2021-10-05">2021.10.05</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/twse-dividends/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day21 - 用 Ruby on Rails 抓臺灣證券交易所資料-除權除息計算結果表</strong>
+  <time datetime="2021-10-04">2021.10.04</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/twse-closing-prices/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day20 - 用 Ruby on Rails 抓臺灣證券交易所資料-每日收盤行情</strong>
+  <time datetime="2021-10-03">2021.10.03</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-excel-import-tests/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day19 - 匯入 excel-測試篇</strong>
+  <time datetime="2021-10-02">2021.10.02</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-excel-import/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day18 - 匯入 excel-應用篇</strong>
+  <time datetime="2021-10-01">2021.10.01</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-excel-export-tests/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day17 - 匯出 excel-測試篇</strong>
+  <time datetime="2021-09-30">2021.09.30</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-excel-export/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day16 - 匯出 excel-應用篇</strong>
+  <time datetime="2021-09-29">2021.09.29</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-pdf-export/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day15 - 匯出(下載) PDF</strong>
+  <time datetime="2021-09-28">2021.09.28</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/pdf-watermarks/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day14 - PDF 加浮水印</strong>
+  <time datetime="2021-09-27">2021.09.27</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/pdf-passwords/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day13 - PDF 加密、解密的處理</strong>
+  <time datetime="2021-09-26">2021.09.26</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-qr-reader/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day12 - 解析圖片中的 QR Code 資料</strong>
+  <time datetime="2021-09-25">2021.09.25</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-qr-generator/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day11 - Gem-rqrcode 或 barby 產 QR Code</strong>
+  <time datetime="2021-09-24">2021.09.24</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-mobile-preview/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day10 - 如何用手機連 Ruby on Rails Local 開發中的專案</strong>
+  <time datetime="2021-09-23">2021.09.23</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-jwt/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day09 - Gem-jwt 介紹與應用</strong>
+  <time datetime="2021-09-22">2021.09.22</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/sidekiq-grouping/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day08 - Gem-sidekiq-grouping 允許單個 sidekiq 處理多個相似(一樣)的 jobs</strong>
+  <time datetime="2021-09-21">2021.09.21</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/sidekiq-limit-fetch/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day07 - Gem-sidekiq-limit_fetch 限制 sidekiq queue 執行數量</strong>
+  <time datetime="2021-09-20">2021.09.20</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/sidekiq-monitoring/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day06 - 監控 Sidekiq 有無正常運作(或執行超過多久)</strong>
+  <time datetime="2021-09-19">2021.09.19</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-paranoia/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day05 - Gem-paranoia 軟刪除介紹與應用</strong>
+  <time datetime="2021-09-18">2021.09.18</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/activerecord-import/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day04 - Gem-activerecord-import 批次建立介紹與應用</strong>
+  <time datetime="2021-09-17">2021.09.17</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/strip-attributes/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day03 - Gem-strip_attributes 介紹與應用</strong>
+  <time datetime="2021-09-16">2021.09.16</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-console-editor/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day02 - 修改 Rails console edit 編輯模式</strong>
+  <time datetime="2021-09-15">2021.09.15</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ithome-13-intro/" class="row" data-tags="[&quot;13th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day01 - 鐵人賽我又來囉</strong>
+  <time datetime="2021-09-14">2021.09.14</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/wsl-rails-e2e/" class="row" data-tags="[&quot;Ubuntu&quot;,&quot;Ruby&quot;,&quot;Rails&quot;,&quot;RSpec&quot;,&quot;Windows&quot;,&quot;Capybara&quot;,&quot;selenium-webdriver&quot;]">
+  <span class="kind">Ubuntu</span>
+  <strong>在 Windows 10 底下的 Ubuntu 18.04 LTS 執行 Ruby on Rails 的 RSpec Capybara 能顯示 Chrome 瀏覽器 (selenium-webdriver) 跑 E2E 測試</strong>
+  <time datetime="2020-10-13">2020.10.13</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ithome-12-retrospective/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day30 - 不免俗一定要來一下的完賽心得</strong>
+  <time datetime="2020-10-05">2020.10.05</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-struct-openstruct/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day29 - Ruby 中的 Struct 與 OpenStruct</strong>
+  <time datetime="2020-10-04">2020.10.04</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-slack/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day28 - Ruby on Rails 中串 Slack 通知</strong>
+  <time datetime="2020-10-03">2020.10.03</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-foreman/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day27 - Ruby on Rails 中使用 Foreman 打包所有要啟動的 server</strong>
+  <time datetime="2020-10-02">2020.10.02</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-ffmpeg/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day26 - Ruby on Rails 中使用 FFmpeg 處理影音轉檔、合併、上字幕</strong>
+  <time datetime="2020-10-01">2020.10.01</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-sidekiq/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day25 - Ruby on Rails 中的 Sidekiq 的介紹與應用</strong>
+  <time datetime="2020-09-30">2020.09.30</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-resque/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day24 - Ruby on Rails 中的 Resque 的介紹與應用</strong>
+  <time datetime="2020-09-29">2020.09.29</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-redis/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day23 - Ruby on Rails 中的 Redis 的介紹與應用</strong>
+  <time datetime="2020-09-28">2020.09.28</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-race-conditions/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day22 - Ruby on Rails 中的 Race Condition</strong>
+  <time datetime="2020-09-27">2020.09.27</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-n-plus-one/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day21 - Ruby on Rails 中常見的 N+1 與解法</strong>
+  <time datetime="2020-09-26">2020.09.26</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-cucumber/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day20 - Ruby on Rails 測試篇 - Cucumber (內文有範例教如何寫中文測試)</strong>
+  <time datetime="2020-09-25">2020.09.25</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-rspec/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day19 - Ruby on Rails 測試篇 - RSpec</strong>
+  <time datetime="2020-09-24">2020.09.24</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-logger/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day18 - Ruby on Rails 中的 Logger 紀錄的介紹與應用</strong>
+  <time datetime="2020-09-23">2020.09.23</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-awesome-print/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day17 - Ruby on Rails 中的 awesome_print 讓你的 console 更好閱讀</strong>
+  <time datetime="2020-09-22">2020.09.22</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-rubocop/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day16 - Ruby on Rails 中的風格管理套件 RuboCop</strong>
+  <time datetime="2020-09-21">2020.09.21</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/request-inspection/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day15 - 如何看自己打出去的 request 完整資訊，以 PostBin 和 Webhook.site 為例</strong>
+  <time datetime="2020-09-20">2020.09.20</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-benchmark/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day14 - 在 Ruby 中使用 Benchmark 比較哪個方法比較快</strong>
+  <time datetime="2020-09-19">2020.09.19</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/git-commands/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day13 - 一些 Git 指令</strong>
+  <time datetime="2020-09-18">2020.09.18</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/linux-cowsay-cmatrix/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day12 - 一些 Linux 套件 - 7-7 - 不實用篇 (cowsay、cmatrix)</strong>
+  <time datetime="2020-09-17">2020.09.17</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/linux-fzf-tldr/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day11 - 一些 Linux 套件 - 6-7 - 實用篇 (fzf、tldr)</strong>
+  <time datetime="2020-09-16">2020.09.16</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/linux-processes-network/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day10 - 一些常用 Linux 指令 - 5-7 (lsof、dig、curl、nc、nice、cpulimit)</strong>
+  <time datetime="2020-09-15">2020.09.15</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/linux-search-encoding/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day09 - 一些常用 Linux 指令 - 4-7 (grep、rg、luit、iconv、cal、date)</strong>
+  <time datetime="2020-09-14">2020.09.14</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/linux-text-tools/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day08 - 一些常用 Linux 指令 - 3-7 (cat、tac、head、tail、vi、sed)</strong>
+  <time datetime="2020-09-13">2020.09.13</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/linux-processes-disk/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day07 - 一些常用 Linux 指令 - 2-7 (ps、top、htop、free、df、du、kill)</strong>
+  <time datetime="2020-09-12">2020.09.12</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/linux-command-basics/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day06 - 一些常用 Linux 指令 - 1-7 - 基礎篇 (exit、pwd、ls、cd、touch、mkdir、rm、cp、scp、mv、sudo、man、help、clear、which、find)</strong>
+  <time datetime="2020-09-11">2020.09.11</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/mac-shortcuts/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day05 - Mac、Chrome、iTerm2、Visual Studio Code 上常用的快捷鍵</strong>
+  <time datetime="2020-09-10">2020.09.10</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/mac-developer-tools/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day04 - Mac 上常用的軟體 (iTerm2、Dash、Alfred、Spectacle、Kap、GIPHY Capture)</strong>
+  <time datetime="2020-09-09">2020.09.09</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/chrome-qr-code/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day03 - Chrome 的小技巧 - 內建 URL 轉 QRcode</strong>
+  <time datetime="2020-09-08">2020.09.08</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/chrome-screenshots/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day02 - Chrome 的小技巧 - 內建截圖功能</strong>
+  <time datetime="2020-09-07">2020.09.07</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ithome-12-intro/" class="row" data-tags="[&quot;12th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day01 - 不免俗一定要來一下的參賽宣言</strong>
+  <time datetime="2020-09-06">2020.09.06</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/github-pr-template/" class="row" data-tags="[&quot;Git&quot;,&quot;GitHub&quot;,&quot;預設模板&quot;]">
+  <span class="kind">Git</span>
+  <strong>如何讓 GitHub 每個 pull request (PR) 有預設模板</strong>
+  <time datetime="2020-07-11">2020.07.11</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/becoming-a-developer/" class="row" data-tags="[&quot;轉職&quot;,&quot;工程師&quot;,&quot;軟體工程師&quot;]">
+  <span class="kind">心得文</span>
+  <strong>從排斥寫程式到轉職成為工程師</strong>
+  <time datetime="2020-03-11">2020.03.11</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/irb-pry-rails-console/" class="row" data-tags="[&quot;Ruby&quot;,&quot;Rails&quot;,&quot;IRB&quot;,&quot;Pry&quot;,&quot;rails console&quot;]">
+  <span class="kind">Ruby</span>
+  <strong>Ruby on Rails 中的 IRB、Pry、rails console 差別</strong>
+  <time datetime="2019-11-25">2019.11.25</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ubuntu-passwordless-sudo/" class="row" data-tags="[&quot;Ubuntu&quot;,&quot;sudo&quot;,&quot;no password&quot;]">
+  <span class="kind">Ubuntu</span>
+  <strong>Ubuntu sudo 免輸入密碼 no password 設定</strong>
+  <time datetime="2019-11-22">2019.11.22</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/heroku-cloudflare-domain/" class="row" data-tags="[&quot;Cloudflare&quot;,&quot;Freenom&quot;,&quot;Heroku&quot;,&quot;Domain&quot;]">
+  <span class="kind">教學文</span>
+  <strong>透過 Freenom 幫 Heroku 網址做 Cloudflare 的設定(Domain 買起來!!)</strong>
+  <time datetime="2019-11-19">2019.11.19</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-travis-ci/" class="row" data-tags="[&quot;Ruby&quot;,&quot;Rails&quot;,&quot;Travis CI&quot;,&quot;GitHub&quot;]">
+  <span class="kind">Ruby</span>
+  <strong>如何在 GitHub 設定 Travis CI，以 Ruby on Rails 專案為例。</strong>
+  <time datetime="2019-11-18">2019.11.18</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-block-proc-lambda/" class="row" data-tags="[&quot;Ruby&quot;,&quot;Block&quot;,&quot;Proc&quot;,&quot;Lambda&quot;]">
+  <span class="kind">Ruby</span>
+  <strong>Ruby 中的 Block、Proc、Lambda 是什麼？</strong>
+  <time datetime="2019-11-15">2019.11.15</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ubuntu-terminal-git/" class="row" data-tags="[&quot;Ubuntu&quot;,&quot;terminal&quot;,&quot;git branch&quot;]">
+  <span class="kind">Ubuntu</span>
+  <strong>修改 Ubuntu 終端機的標題顯示(只顯示當前路徑 + Git branch)</strong>
+  <time datetime="2019-11-10">2019.11.10</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/hexo-navigation-search/" class="row" data-tags="[&quot;Hexo&quot;,&quot;導覽列&quot;,&quot;站內搜尋&quot;]">
+  <span class="kind">踩到的雷</span>
+  <strong>Hexo 踩到的雷(導覽列及站內搜尋功能)</strong>
+  <time datetime="2019-11-09">2019.11.09</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/leetcode-easy/" class="row" data-tags="[&quot;Leetcode&quot;,&quot;刷題&quot;]">
+  <span class="kind">Leetcode</span>
+  <strong>來個三題 LeetCode easy 吧</strong>
+  <time datetime="2019-11-07">2019.11.07</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/windows-boot-repair/" class="row" data-tags="[&quot;BIOS&quot;,&quot;Boot&quot;,&quot;UEFI&quot;,&quot;Windows 10&quot;]">
+  <span class="kind">環境修復</span>
+  <strong>修復 BIOS Boot Sequence 找不到 Windows 10</strong>
+  <time datetime="2019-11-03">2019.11.03</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ubuntu-recovery/" class="row" data-tags="[&quot;Ubuntu&quot;]">
+  <span class="kind">Ubuntu</span>
+  <strong>如何在不重灌的情況下修復 Ubuntu OS</strong>
+  <time datetime="2019-10-27">2019.10.27</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/hexo-blog-setup/" class="row" data-tags="[&quot;Hexo&quot;,&quot;GitHub&quot;,&quot;部落格&quot;,&quot;Blog&quot;,&quot;domain&quot;]">
+  <span class="kind">GitHub</span>
+  <strong>從無到有的 Blog 建置教學 (含 domain 購買轉址)</strong>
+  <time datetime="2019-10-23">2019.10.23</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/windows-rails-setup/" class="row" data-tags="[&quot;Ruby&quot;,&quot;Rails&quot;,&quot;Node.js&quot;,&quot;Git&quot;,&quot;postgresql&quot;]">
+  <span class="kind">Ruby</span>
+  <strong>Windows 10 安裝 Ruby + Rails + Node.js + Git + postgresql</strong>
+  <time datetime="2019-10-12">2019.10.12</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ithome-11-retrospective/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day30-完賽是這種感覺啊</strong>
+  <time datetime="2019-10-09">2019.10.09</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-29/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day29 - Codewars 刷題</strong>
+  <time datetime="2019-10-08">2019.10.08</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-28/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day28 - Codewars 刷題</strong>
+  <time datetime="2019-10-07">2019.10.07</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-27/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day27 - Codewars 刷題</strong>
+  <time datetime="2019-10-06">2019.10.06</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/hello-world/" class="row" data-tags="[&quot;Blog&quot;]">
+  <span class="kind">網頁</span>
+  <strong>從 Hello World 開始</strong>
+  <time datetime="2019-10-06">2019.10.06</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-26/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day26 - Codewars 刷題</strong>
+  <time datetime="2019-10-05">2019.10.05</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-25/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day25 - Codewars 刷題</strong>
+  <time datetime="2019-10-04">2019.10.04</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-24/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day24 - Codewars 刷題</strong>
+  <time datetime="2019-10-03">2019.10.03</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-23/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day23 - Codewars 刷題</strong>
+  <time datetime="2019-10-02">2019.10.02</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-22/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day22 - Codewars 刷題</strong>
+  <time datetime="2019-10-01">2019.10.01</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-21/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day21 - Codewars 刷題</strong>
+  <time datetime="2019-09-30">2019.09.30</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-20/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day20 - Codewars 刷題</strong>
+  <time datetime="2019-09-29">2019.09.29</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-19/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day19 - Codewars 刷題</strong>
+  <time datetime="2019-09-28">2019.09.28</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-18/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day18 - Codewars 刷題</strong>
+  <time datetime="2019-09-27">2019.09.27</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-17/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day17 - Codewars 刷題</strong>
+  <time datetime="2019-09-26">2019.09.26</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-16/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day16 - Codewars 刷題</strong>
+  <time datetime="2019-09-25">2019.09.25</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-15/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day15 - Codewars 刷題</strong>
+  <time datetime="2019-09-24">2019.09.24</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-14/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day14 - Codewars 刷題</strong>
+  <time datetime="2019-09-23">2019.09.23</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-13/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>Day13 - Codewars 刷題</strong>
+  <time datetime="2019-09-22">2019.09.22</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-12/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>刷題的標題好難想 (沒梗了 XD)</strong>
+  <time datetime="2019-09-21">2019.09.21</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-day-11/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>刷題難度逐漸增強</strong>
+  <time datetime="2019-09-20">2019.09.20</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-practice-pace/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>完成 1 / 3 鐵人賽，調整刷題步調繼續前進</strong>
+  <time datetime="2019-09-19">2019.09.19</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-seven-minutes/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>連續刷題看 7 分鐘能刷幾題 Codewars</strong>
+  <time datetime="2019-09-18">2019.09.18</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-deadline/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>壓線前逼自己刷一題 Codewars</strong>
+  <time datetime="2019-09-17">2019.09.17</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-one-week/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>刷一週題目了，有變強一些嗎?</strong>
+  <time datetime="2019-09-16">2019.09.16</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-gemfile/" class="row" data-tags="[&quot;Rails&quot;,&quot;gemfile&quot;]">
+  <span class="kind">Rails</span>
+  <strong>Rails 中的 Gemfile 檔案的內容</strong>
+  <time datetime="2019-09-15">2019.09.15</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-which-are-in/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>週末來塊蛋糕吧~ Codewars - Which are in?</strong>
+  <time datetime="2019-09-15">2019.09.15</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-form-helpers/" class="row" data-tags="[&quot;Rails&quot;,&quot;form_with&quot;]">
+  <span class="kind">Rails</span>
+  <strong>Rails 在建立表單的時候，form_for 跟 form_with 有什麼不同？</strong>
+  <time datetime="2019-09-14">2019.09.14</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-self/" class="row" data-tags="[&quot;Rails&quot;,&quot;self&quot;]">
+  <span class="kind">Rails</span>
+  <strong>Ruby 裡的 self 是什麼意思</strong>
+  <time datetime="2019-09-14">2019.09.14</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/rails-spring/" class="row" data-tags="[&quot;Rails&quot;,&quot;spring&quot;]">
+  <span class="kind">Rails</span>
+  <strong>在 Rails 裡的 spring 指令是做什麼的？</strong>
+  <time datetime="2019-09-14">2019.09.14</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-two-katas/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>要刷 1 題還是 2 題呢? 小孩子才做選擇，我全都要!!</strong>
+  <time datetime="2019-09-14">2019.09.14</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-reverse-words/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>用 TDD 刷 Codewars - Reverse words</strong>
+  <time datetime="2019-09-13">2019.09.13</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/codewars-next-perfect-square/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>換刷 Codewars - Find the next perfect square!</strong>
+  <time datetime="2019-09-12">2019.09.12</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/leetcode-two-sum/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>從經典 LeetCode 開始吧 - Two Sum</strong>
+  <time datetime="2019-09-11">2019.09.11</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ithome-11-intro/" class="row" data-tags="[&quot;11th鐵人賽&quot;]">
+  <span class="kind">鐵人賽</span>
+  <strong>初生之犢不畏虎-參賽動機</strong>
+  <time datetime="2019-09-10">2019.09.10</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a><a href="/posts/ruby-strings-symbols/" class="row" data-tags="[&quot;Ruby&quot;,&quot;string&quot;,&quot;object&quot;]">
+  <span class="kind">Ruby</span>
+  <strong>Ruby 世界裡的字串與符號是什麼?</strong>
+  <time datetime="2019-07-29">2019.07.29</time>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 19 19 5M6 5h13v13"></path>
+</svg>
+</a>
+          </div>
+          <p id="empty" hidden>
+            目前沒有符合的公開文章。
+          </p>
+          
+        
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Day05 - Gem-paranoia 軟刪除介紹與應用 · 小菜的 Blog</title>
+    <meta name="description" content="對 ActiveReord 進行軟刪除 (Soft Deletion) 時，可透過自行實作 (ex: table 增加一欄，判斷是否被軟刪除)，或直接用現成的 Gem 來處理 在 Gemfile 中加入該 paranoia Gem 需要增加軟刪除的 table 要加 delete">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-paranoia/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Day05 - Gem-paranoia 軟刪除介紹與應用 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="對 ActiveReord 進行軟刪除 (Soft Deletion) 時，可透過自行實作 (ex: table 增加一欄，判斷是否被軟刪除)，或直接用現成的 Gem 來處理 在 Gemfile 中加入該 paranoia Gem 需要增加軟刪除的 table 要加 delete">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-paranoia/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-paranoia" data-series="ithome-13" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/">
+            所有文章
+          </a><a href="/series/" aria-current="page">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading with-sidebar">
+      <aside class="syllabus">
+          <details open id="series-nav">
+            <summary>
+              系列篇目 
+              <span>
+                05 / 30
+              </span>
+            </summary>
+            <a class="series-title" href="/series/ithome-13/">
+              Rails 實戰與網站優化
+            </a>
+            <nav aria-label="同系列文章">
+              <a href="/posts/ithome-13-intro/">
+                  <span>01</span>
+                  鐵人賽我又來囉
+                </a><a href="/posts/rails-console-editor/">
+                  <span>02</span>
+                  修改 Rails console edit 編輯模式
+                </a><a href="/posts/strip-attributes/">
+                  <span>03</span>
+                  Gem-strip_attributes 介紹與應用
+                </a><a href="/posts/activerecord-import/">
+                  <span>04</span>
+                  Gem-activerecord-import 批次建立介紹與應用
+                </a><a href="/posts/rails-paranoia/" aria-current="page">
+                  <span>05</span>
+                  Gem-paranoia 軟刪除介紹與應用
+                </a><a href="/posts/sidekiq-monitoring/">
+                  <span>06</span>
+                  監控 Sidekiq 有無正常運作(或執行超過多久)
+                </a><a href="/posts/sidekiq-limit-fetch/">
+                  <span>07</span>
+                  Gem-sidekiq-limit_fetch 限制 sidekiq queue 執行數量
+                </a><a href="/posts/sidekiq-grouping/">
+                  <span>08</span>
+                  Gem-sidekiq-grouping 允許單個 sidekiq 處理多個相似(一樣)的 jobs
+                </a><a href="/posts/ruby-jwt/">
+                  <span>09</span>
+                  Gem-jwt 介紹與應用
+                </a><a href="/posts/rails-mobile-preview/">
+                  <span>10</span>
+                  如何用手機連 Ruby on Rails Local 開發中的專案
+                </a><a href="/posts/ruby-qr-generator/">
+                  <span>11</span>
+                  Gem-rqrcode 或 barby 產 QR Code
+                </a><a href="/posts/ruby-qr-reader/">
+                  <span>12</span>
+                  解析圖片中的 QR Code 資料
+                </a><a href="/posts/pdf-passwords/">
+                  <span>13</span>
+                  PDF 加密、解密的處理
+                </a><a href="/posts/pdf-watermarks/">
+                  <span>14</span>
+                  PDF 加浮水印
+                </a><a href="/posts/rails-pdf-export/">
+                  <span>15</span>
+                  匯出(下載) PDF
+                </a><a href="/posts/rails-excel-export/">
+                  <span>16</span>
+                  匯出 excel-應用篇
+                </a><a href="/posts/rails-excel-export-tests/">
+                  <span>17</span>
+                  匯出 excel-測試篇
+                </a><a href="/posts/rails-excel-import/">
+                  <span>18</span>
+                  匯入 excel-應用篇
+                </a><a href="/posts/rails-excel-import-tests/">
+                  <span>19</span>
+                  匯入 excel-測試篇
+                </a><a href="/posts/twse-closing-prices/">
+                  <span>20</span>
+                  用 Ruby on Rails 抓臺灣證券交易所資料-每日收盤行情
+                </a><a href="/posts/twse-dividends/">
+                  <span>21</span>
+                  用 Ruby on Rails 抓臺灣證券交易所資料-除權除息計算結果表
+                </a><a href="/posts/twse-schema/">
+                  <span>22</span>
+                  用 Ruby on Rails 處理臺灣證券交易所資料-DB 設計
+                </a><a href="/posts/twse-prices-database/">
+                  <span>23</span>
+                  將臺灣證券交易所的每日收盤行情存入 DB
+                </a><a href="/posts/twse-dividends-database/">
+                  <span>24</span>
+                  將臺灣證券交易所的除權除息計算結果表存入 DB
+                </a><a href="/posts/twse-rake/">
+                  <span>25</span>
+                  透過 Rake 自動下載處理臺灣證券交易所的資料
+                </a><a href="/posts/rails-stock-indicators/">
+                  <span>26</span>
+                  用 Ruby on Rails 寫分析股票的技術指標
+                </a><a href="/posts/google-indexing/">
+                  <span>27</span>
+                  如何讓 Google 搜尋到你的網站
+                </a><a href="/posts/google-analytics/">
+                  <span>28</span>
+                  如何埋 GA (Google Analytics)
+                </a><a href="/posts/pagespeed-insights/">
+                  <span>29</span>
+                  透過 PageSpeed Insights 了解網站速度優化
+                </a><a href="/posts/ithome-13-retrospective/">
+                  <span>30</span>
+                  終於完賽的心得感言
+                </a>
+            </nav>
+          </details>
+        </aside>
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/series/ithome-13/">
+                第 13 屆鐵人賽 · Day 05
+              </a>
+          </div>
+          <h1>Day05 - Gem-paranoia 軟刪除介紹與應用</h1>
+          
+          <div class="byline">
+            <time datetime="2021-09-18">2021.09.18</time>
+            <b></b>
+            14 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E5%89%8D%E8%A8%80-1">
+                    前言
+                  </a><a href="#%E5%A6%82%E4%BD%95%E5%AE%89%E8%A3%9D-1">
+                    如何安裝
+                  </a><a href="#%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8-1">
+                    如何使用
+                  </a><a href="#%E6%B3%A8%E6%84%8F-1">
+                    注意
+                  </a><a href="#%E5%B0%8F%E7%B5%90-1">
+                    小結
+                  </a><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99-1">
+                    參考資料
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h2 id="前言-1"><span id="前言">前言</span></h2>
+<p>對 ActiveReord 進行<a href="https://zh.wikipedia.org/wiki/%E9%82%8F%E8%BC%AF%E5%88%AA%E9%99%A4" target="_blank" rel="noopener">軟刪除</a> (Soft Deletion) 時，可透過自行實作 (ex: table 增加一欄，判斷是否被軟刪除)，或直接用現成的 <a href="https://rubygems.org/gems/paranoia/" target="_blank" rel="noopener">Gem</a> 來處理</p>
+<h2 id="如何安裝-1"><span id="如何安裝">如何安裝</span></h2>
+<p>在 Gemfile 中加入該 <a href="https://github.com/rubysherpas/paranoia" target="_blank" rel="noopener">paranoia</a> <a href="https://rubygems.org/gems/paranoia/" target="_blank" rel="noopener">Gem</a></p>
+<p>需要增加軟刪除的 table 要加 <code>deleted_at:datetime</code>，並在該 model 中加入 <code>acts_as_paranoid</code> 即，可參考此 <a href="https://github.com/River-Ye/ironman_13th_2021/commit/0e731afc480828b521167299d4d4300e5809e803" target="_blank" rel="noopener">commit</a></p>
+<p>推薦至 <a href="https://github.com/rubysherpas/paranoia" target="_blank" rel="noopener">GitHub</a> 看文件，寫得很清楚，且有提供範例</p>
+<h2 id="如何使用-1"><span id="如何使用">如何使用</span></h2>
+<p>在 <code>rails console --sandbox</code> 中演練示範</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line">$ rails c -s</span><br><span class="line"></span><br><span class="line">[<span class="number">1</span>] pry(main)&gt; Shop.count</span><br><span class="line">  TRANSACTION (<span class="number">1.1</span>ms)  <span class="keyword">BEGIN</span></span><br><span class="line">   (<span class="number">16.6</span>ms)  SELECT COUNT(*) FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL</span><br><span class="line"><span class="number">0</span></span><br><span class="line">[<span class="number">2</span>] pry(main)&gt; Shop.create(<span class="symbol">name:</span> <span class="string">'riverye'</span>, <span class="symbol">email:</span> <span class="string">'river@riverye.com'</span>);</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  SAVEPOINT active_record_1</span><br><span class="line">  Shop Exists? (<span class="number">0</span>.<span class="number">7</span>ms)  SELECT <span class="number">1</span> AS one FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"name"</span> = $1 AND <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL LIMIT $2  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"LIMIT"</span>, <span class="number">1</span>]]</span><br><span class="line">  Shop Create (<span class="number">1.8</span>ms)  INSERT INTO <span class="string">"shops"</span> (<span class="string">"name"</span>, <span class="string">"email"</span>, <span class="string">"created_at"</span>, <span class="string">"updated_at"</span>) VALUES ($1, $2, $3, $4) RETURNING <span class="string">"id"</span>  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"email"</span>, <span class="string">"river@riverye.com"</span>], [<span class="string">"created_at"</span>, <span class="string">"2021-07-18 06:07:26.190110"</span>], [<span class="string">"updated_at"</span>, <span class="string">"2021-07-18 06:07:26.190110"</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">2</span>ms)  RELEASE SAVEPOINT active_record_1</span><br><span class="line">[<span class="number">3</span>] pry(main)&gt; Shop.count</span><br><span class="line">   (<span class="number">0</span>.<span class="number">6</span>ms)  SELECT COUNT(*) FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL</span><br><span class="line"><span class="number">1</span></span><br><span class="line">[<span class="number">4</span>] pry(main)&gt; Shop.first.destroy</span><br><span class="line">  Shop Load (<span class="number">0</span>.<span class="number">5</span>ms)  SELECT <span class="string">"shops"</span>.* FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL ORDER BY <span class="string">"shops"</span>.<span class="string">"id"</span> ASC LIMIT $1  [[<span class="string">"LIMIT"</span>, <span class="number">1</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  SAVEPOINT active_record_1</span><br><span class="line">  Shop Update (<span class="number">0</span>.<span class="number">7</span>ms)  UPDATE <span class="string">"shops"</span> SET <span class="string">"deleted_at"</span> = $1, <span class="string">"updated_at"</span> = $2 WHERE <span class="string">"shops"</span>.<span class="string">"id"</span> = $3  [[<span class="string">"deleted_at"</span>, <span class="string">"2021-07-18 06:07:43.934539"</span>], [<span class="string">"updated_at"</span>, <span class="string">"2021-07-18 06:07:43.934564"</span>], [<span class="string">"id"</span>, <span class="number">1</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">2</span>ms)  RELEASE SAVEPOINT active_record_1</span><br><span class="line"><span class="comment">#&lt;Shop:0x00007fa2ec4d0468&gt; &#123;</span></span><br><span class="line">            <span class="symbol">:id</span> =&gt; <span class="number">1</span>,</span><br><span class="line">          <span class="symbol">:name</span> =&gt; <span class="string">"riverye"</span>,</span><br><span class="line">         <span class="symbol">:email</span> =&gt; <span class="string">"river@riverye.com"</span>,</span><br><span class="line">          <span class="symbol">:note</span> =&gt; <span class="literal">nil</span>,</span><br><span class="line">    <span class="symbol">:created_at</span> =&gt; Sun, <span class="number">18</span> Jul <span class="number">2021</span> <span class="number">14</span><span class="symbol">:</span><span class="number">07</span><span class="symbol">:</span><span class="number">26.190110000</span> CST +08<span class="symbol">:</span><span class="number">00</span>,</span><br><span class="line">    <span class="symbol">:updated_at</span> =&gt; Sun, <span class="number">18</span> Jul <span class="number">2021</span> <span class="number">14</span><span class="symbol">:</span><span class="number">07</span><span class="symbol">:</span><span class="number">43.934564000</span> CST +08<span class="symbol">:</span><span class="number">00</span>,</span><br><span class="line">    <span class="symbol">:deleted_at</span> =&gt; Sun, <span class="number">18</span> Jul <span class="number">2021</span> <span class="number">14</span><span class="symbol">:</span><span class="number">07</span><span class="symbol">:</span><span class="number">43.934539400</span> CST +08<span class="symbol">:</span><span class="number">00</span></span><br><span class="line">&#125;</span><br><span class="line">[<span class="number">5</span>] pry(main)&gt; Shop.count</span><br><span class="line">   (<span class="number">0</span>.<span class="number">6</span>ms)  SELECT COUNT(*) FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL</span><br><span class="line"><span class="number">0</span></span><br><span class="line">[<span class="number">6</span>] pry(main)&gt; Shop.with_deleted.count</span><br><span class="line">   (<span class="number">0</span>.<span class="number">4</span>ms)  SELECT COUNT(*) FROM <span class="string">"shops"</span></span><br><span class="line"><span class="number">1</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 上述步驟說明:</span></span><br><span class="line"><span class="comment"># 1. 一開始 Shop.count        # 0</span></span><br><span class="line"><span class="comment"># 2. 建立一個 Shop</span></span><br><span class="line"><span class="comment"># 3. Shop.count              # 1</span></span><br><span class="line"><span class="comment"># 4. 刪除建立的 Shop</span></span><br><span class="line"><span class="comment"># 5. Shop.count              # 0</span></span><br><span class="line"><span class="comment"># 6. Shop.with_deleted.count # 1</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="LDFyhNC.png" alt></p>
+<h2 id="注意-1"><span id="注意">注意</span></h2>
+<p>當 table 有 unique key 時，軟刪除的資料並沒有真的被刪除，此時會有問題
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line">$ rails c -s</span><br><span class="line"></span><br><span class="line">[<span class="number">1</span>] pry(main)&gt; Shop.create!(<span class="symbol">name:</span> <span class="string">'riverye'</span>, <span class="symbol">email:</span> <span class="string">'river@riverye.com'</span>);</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  <span class="keyword">BEGIN</span></span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">5</span>ms)  SAVEPOINT active_record_1</span><br><span class="line">  Shop Exists? (<span class="number">16.5</span>ms)  SELECT <span class="number">1</span> AS one FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"name"</span> = $1 AND <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL LIMIT $2  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"LIMIT"</span>, <span class="number">1</span>]]</span><br><span class="line">  Shop Create (<span class="number">1.6</span>ms)  INSERT INTO <span class="string">"shops"</span> (<span class="string">"name"</span>, <span class="string">"email"</span>, <span class="string">"created_at"</span>, <span class="string">"updated_at"</span>) VALUES ($1, $2, $3, $4) RETURNING <span class="string">"id"</span>  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"email"</span>, <span class="string">"river@riverye.com"</span>], [<span class="string">"created_at"</span>, <span class="string">"2021-07-18 06:35:26.540395"</span>], [<span class="string">"updated_at"</span>, <span class="string">"2021-07-18 06:35:26.540395"</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  RELEASE SAVEPOINT active_record_1</span><br><span class="line">[<span class="number">2</span>] pry(main)&gt; Shop.first.destroy;</span><br><span class="line">  Shop Load (<span class="number">0</span>.<span class="number">8</span>ms)  SELECT <span class="string">"shops"</span>.* FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL ORDER BY <span class="string">"shops"</span>.<span class="string">"id"</span> ASC LIMIT $1  [[<span class="string">"LIMIT"</span>, <span class="number">1</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  SAVEPOINT active_record_1</span><br><span class="line">  Shop Update (<span class="number">0</span>.<span class="number">9</span>ms)  UPDATE <span class="string">"shops"</span> SET <span class="string">"deleted_at"</span> = $1, <span class="string">"updated_at"</span> = $2 WHERE <span class="string">"shops"</span>.<span class="string">"id"</span> = $3  [[<span class="string">"deleted_at"</span>, <span class="string">"2021-07-18 06:35:40.312456"</span>], [<span class="string">"updated_at"</span>, <span class="string">"2021-07-18 06:35:40.312482"</span>], [<span class="string">"id"</span>, <span class="number">1</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  RELEASE SAVEPOINT active_record_1</span><br><span class="line">[<span class="number">3</span>] pry(main)&gt; Shop.create!(<span class="symbol">name:</span> <span class="string">'riverye'</span>, <span class="symbol">email:</span> <span class="string">'river@riverye.com'</span>);</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  SAVEPOINT active_record_1</span><br><span class="line">  Shop Exists? (<span class="number">0</span>.<span class="number">4</span>ms)  SELECT <span class="number">1</span> AS one FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"name"</span> = $1 AND <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL LIMIT $2  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"LIMIT"</span>, <span class="number">1</span>]]</span><br><span class="line">  Shop Create (<span class="number">1.9</span>ms)  INSERT INTO <span class="string">"shops"</span> (<span class="string">"name"</span>, <span class="string">"email"</span>, <span class="string">"created_at"</span>, <span class="string">"updated_at"</span>) VALUES ($1, $2, $3, $4) RETURNING <span class="string">"id"</span>  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"email"</span>, <span class="string">"river@riverye.com"</span>], [<span class="string">"created_at"</span>, <span class="string">"2021-07-18 06:35:59.189116"</span>], [<span class="string">"updated_at"</span>, <span class="string">"2021-07-18 06:35:59.189116"</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">2</span>ms)  ROLLBACK TO SAVEPOINT active_record_1</span><br><span class="line"><span class="comment"># ActiveRecord::RecordNotUnique: PG::UniqueViolation: ERROR:  duplicate key value violates unique constraint "index_shops_on_name"</span></span><br><span class="line"><span class="comment"># DETAIL:  Key (name)=(riverye) already exists.</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># from /xxx/yyy/.rvm/gems/ruby-3.0.1/gems/rack-mini-profiler-2.3.2/lib/patches/db/pg.rb:69:in `exec_params'</span></span><br><span class="line"><span class="comment"># Caused by PG::UniqueViolation: ERROR:  duplicate key value violates unique constraint "index_shops_on_name"</span></span><br><span class="line"><span class="comment"># DETAIL:  Key (name)=(riverye) already exists.</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># from /xxx/yyy/.rvm/gems/ruby-3.0.1/gems/rack-mini-profiler-2.3.2/lib/patches/db/pg.rb:69:in `exec_params'</span></span><br><span class="line">[<span class="number">4</span>] pry(main)&gt; Shop.with_deleted.first.really_destroy!;</span><br><span class="line">  Shop Load (<span class="number">0</span>.<span class="number">4</span>ms)  SELECT <span class="string">"shops"</span>.* FROM <span class="string">"shops"</span> ORDER BY <span class="string">"shops"</span>.<span class="string">"id"</span> ASC LIMIT $1  [[<span class="string">"LIMIT"</span>, <span class="number">1</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">2</span>ms)  SAVEPOINT active_record_1</span><br><span class="line">  Shop Update (<span class="number">0</span>.<span class="number">4</span>ms)  UPDATE <span class="string">"shops"</span> SET <span class="string">"deleted_at"</span> = $1, <span class="string">"updated_at"</span> = $2 WHERE <span class="string">"shops"</span>.<span class="string">"id"</span> = $3  [[<span class="string">"deleted_at"</span>, <span class="string">"2021-07-18 06:36:08.980456"</span>], [<span class="string">"updated_at"</span>, <span class="string">"2021-07-18 06:36:08.980466"</span>], [<span class="string">"id"</span>, <span class="number">1</span>]]</span><br><span class="line">  Shop Destroy (<span class="number">0</span>.<span class="number">5</span>ms)  DELETE FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"id"</span> = $1  [[<span class="string">"id"</span>, <span class="number">1</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">4</span>ms)  RELEASE SAVEPOINT active_record_1</span><br><span class="line">[<span class="number">5</span>] pry(main)&gt; Shop.create!(<span class="symbol">name:</span> <span class="string">'riverye'</span>, <span class="symbol">email:</span> <span class="string">'river@riverye.com'</span>);</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">4</span>ms)  SAVEPOINT active_record_1</span><br><span class="line">  Shop Exists? (<span class="number">0</span>.<span class="number">5</span>ms)  SELECT <span class="number">1</span> AS one FROM <span class="string">"shops"</span> WHERE <span class="string">"shops"</span>.<span class="string">"name"</span> = $1 AND <span class="string">"shops"</span>.<span class="string">"deleted_at"</span> IS NULL LIMIT $2  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"LIMIT"</span>, <span class="number">1</span>]]</span><br><span class="line">  Shop Create (<span class="number">0</span>.<span class="number">4</span>ms)  INSERT INTO <span class="string">"shops"</span> (<span class="string">"name"</span>, <span class="string">"email"</span>, <span class="string">"created_at"</span>, <span class="string">"updated_at"</span>) VALUES ($1, $2, $3, $4) RETURNING <span class="string">"id"</span>  [[<span class="string">"name"</span>, <span class="string">"riverye"</span>], [<span class="string">"email"</span>, <span class="string">"river@riverye.com"</span>], [<span class="string">"created_at"</span>, <span class="string">"2021-07-18 06:36:48.398434"</span>], [<span class="string">"updated_at"</span>, <span class="string">"2021-07-18 06:36:48.398434"</span>]]</span><br><span class="line">  TRANSACTION (<span class="number">0</span>.<span class="number">3</span>ms)  RELEASE SAVEPOINT active_record_1</span><br><span class="line"></span><br><span class="line"><span class="comment"># 上述步驟說明:</span></span><br><span class="line"><span class="comment"># 1. 建立一個 Shop</span></span><br><span class="line"><span class="comment"># 2. 軟刪除建立的 Shop</span></span><br><span class="line"><span class="comment"># 3. 建立一個 Shop (與第一個 name 一樣) # 建立失敗</span></span><br><span class="line"><span class="comment"># 4. 真的刪除軟刪除的 Shop</span></span><br><span class="line"><span class="comment"># 5. 建立一個 Shop (與第一個 name 一樣) # 建立成功</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="29RBbm1.png" alt></p>
+<h2 id="小結-1"><span id="小結">小結</span></h2>
+<p>實務上，常用的 Gem 之一，簡易好上手</p>
+<h2 id="參考資料-1"><span id="參考資料">參考資料</span></h2>
+<ol>
+<li><a href="https://github.com/rubysherpas/paranoia" target="_blank" rel="noopener">paranoia GitHub</a></li>
+<li><a href="https://ihower.tw/rails/rails-recipes-back-end.html#activereord-soft-deletion-%E5%92%8C%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6%E7%B7%A8%E8%BC%AF%E5%92%8C%E5%88%AA%E9%99%A4%E5%BE%8C%E9%82%84%E5%8F%AF%E4%BB%A5%E7%95%99%E4%B8%8B%E7%B4%80%E9%8C%84%E5%92%8C%E9%82%84%E5%8E%9F" target="_blank" rel="noopener">Rails 實戰聖經</a></li>
+</ol>
+<hr>
+<p>鐵人賽文章連結：<a href="https://ithelp.ithome.com.tw/articles/10264573" target="_blank" rel="noopener">https://ithelp.ithome.com.tw/articles/10264573</a><br>
+medium 文章連結：<a href="https://link.medium.com/ay1JSdj2Mjb" target="_blank" rel="noopener">https://link.medium.com/ay1JSdj2Mjb</a><br>
+本文同步發布於 <a href="http://riverye.com/2021/09/18/Day05-Gem-paranoia-%E8%BB%9F%E5%88%AA%E9%99%A4%E4%BB%8B%E7%B4%B9%E8%88%87%E6%87%89%E7%94%A8/">小菜的 Blog</a> <a href="https://riverye.com/">https://riverye.com/</a></p>
+<p>備註：之後文章修改更新，以個人部落格為主</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/13th鐵人賽/">#13th鐵人賽</a>
+        </div>
+        <nav class="adjacent" aria-label="系列連讀">
+            <a href="/posts/activerecord-import/">
+                <small>← 上一篇</small>
+                Day04 - Gem-activerecord-import 批次建立介紹與應用
+              </a>
+            <a class="next" href="/posts/sidekiq-monitoring/">
+                <small>下一篇 →</small>
+                Day06 - 監控 Sidekiq 有無正常運作(或執行超過多久)
+              </a>
+          </nav>
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Day05 - Gem-paranoia 軟刪除介紹與應用" data-url="https://riverye.com/2021/09/18/Day05-Gem-paranoia-軟刪除介紹與應用/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

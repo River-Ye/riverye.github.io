@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Rails 在建立表單的時候，form_for 跟 form_with 有什麼不同？ · 小菜的 Blog</title>
+    <meta name="description" content="在 Rails 5.1 之前，Rails 提供了form_for和form_tag。 (無 form_with 喔) 簡單說下form_for和form_tag的功能： 產生如下： 指定 URL 時： 產生如下： 可用 scope 添加前綴： 產生如下： form_with還有三">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/rails-form-helpers/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="Rails 在建立表單的時候，form_for 跟 form_with 有什麼不同？ · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="在 Rails 5.1 之前，Rails 提供了form_for和form_tag。 (無 form_with 喔) 簡單說下form_for和form_tag的功能： 產生如下： 指定 URL 時： 產生如下： 可用 scope 添加前綴： 產生如下： form_with還有三">
+    <meta property="og:image" content="https://riverye.com/art/ruby.svg">
+    <meta property="og:url" content="https://riverye.com/posts/rails-form-helpers/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="rails-form-helpers" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/tags/Rails/">Rails</a>
+          </div>
+          <h1>Rails 在建立表單的時候，form_for 跟 form_with 有什麼不同？</h1>
+          
+          <div class="byline">
+            <time datetime="2019-09-14">2019.09.14</time>
+            <b></b>
+            5 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          
+        </header>
+        <article id="article" class="prose">
+    <p>在 Rails 5.1 之前，Rails 提供了<code>form_for</code>和<code>form_tag</code>。 (無 form_with 喔)
+簡單說下<code>form_for</code>和<code>form_tag</code>的功能：</p>
+<ol>
+<li><code>form_for</code>處理 Model 物件</li>
+<li><code>form_tag</code>處理簡單的表單
+Rails 5.1 之後，<code>form_with</code>取代了<code>form_for</code>和<code>form_tag</code>。
+有 Model 的話：</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;%= form_with <span class="symbol">model:</span> Message.new <span class="keyword">do</span> <span class="params">|form|</span> %&gt;</span><br><span class="line">  &lt;%= form.text_field <span class="symbol">:username</span> %&gt;</span><br><span class="line">&lt;% <span class="keyword">end</span> %&gt;</span><br></pre></td></tr></table></figure></p>
+<p>產生如下：</p>
+<p><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;form action=&quot;/messages&quot; method=&quot;post&quot; data-remote=&quot;true&quot;&gt;</span><br><span class="line">  &lt;input type=&quot;text&quot; name=&quot;message[username]&quot;&gt;</span><br><span class="line">&lt;/form&gt;</span><br></pre></td></tr></table></figure></p>
+<p>指定 URL 時：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;%= form_with <span class="symbol">url:</span> messages_path <span class="keyword">do</span> <span class="params">|form|</span> %&gt;</span><br><span class="line"> &lt;%= form.text_field <span class="symbol">:username</span> %&gt;</span><br><span class="line">&lt;% <span class="keyword">end</span> %&gt;</span><br></pre></td></tr></table></figure></p>
+<p>產生如下：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;form action=<span class="string">"/messages"</span> method=<span class="string">"post"</span> data-remote=<span class="string">"true"</span>&gt;</span><br><span class="line"> &lt;input type=<span class="string">"text"</span> name=<span class="string">"username"</span>&gt;</span><br><span class="line">&lt;<span class="regexp">/form&gt;</span></span><br></pre></td></tr></table></figure></p>
+<p>可用 scope 添加前綴：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;%= form_with <span class="symbol">scope:</span> <span class="symbol">:post</span>, <span class="symbol">url:</span> posts_path <span class="keyword">do</span> <span class="params">|form|</span> %&gt;</span><br><span class="line"> &lt;%= form.text_field <span class="symbol">:username</span> %&gt;</span><br><span class="line">&lt;% <span class="keyword">end</span> %&gt;</span><br></pre></td></tr></table></figure></p>
+<p>產生如下：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;form action=<span class="string">"/posts"</span> method=<span class="string">"post"</span> data-remote=<span class="string">"true"</span>&gt;</span><br><span class="line"> &lt;input type=<span class="string">"text"</span> name=<span class="string">"post[username]"</span>&gt;</span><br><span class="line">&lt;<span class="regexp">/form&gt;</span></span><br></pre></td></tr></table></figure></p>
+<p><code>form_with</code>還有三個特色：</p>
+<ol>
+<li>id、class、data 的屬性免花括號
+<code>form_tag</code>、<code>form_for</code>使用 HTML 的 id、class、data 屬性時，需使用 { } 包起來：</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;%= form_for @user, <span class="symbol">html:</span> &#123; <span class="symbol">id:</span> <span class="string">"custom-id"</span>, <span class="class"><span class="keyword">class</span>: "<span class="title">custom</span>-<span class="title">class</span>" &#125; <span class="title">do</span> |<span class="title">form</span>| %&gt;</span></span><br></pre></td></tr></table></figure></p>
+<p><code>form_with</code>寫法：</p>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;%= form_with <span class="symbol">model:</span> @user, <span class="symbol">id:</span> <span class="string">"custom-id"</span>, <span class="class"><span class="keyword">class</span>: "<span class="title">custom</span>-<span class="title">class</span>" <span class="title">do</span> |<span class="title">form</span>| %&gt;</span></span><br></pre></td></tr></table></figure></p>
+<ol start="2">
+<li>自動生成 id、calss
+在 Rails 5.1 版本的<code>form_with</code>不會自動產生 id、class，需由開發者自行指定；Rails 5.2 之後，則改回和<code>form_tag</code>、<code>form_for</code>一樣，自動附加 id、class。</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">&lt;%= form_with User.new <span class="keyword">do</span> <span class="params">|form|</span> %&gt;</span><br><span class="line"> &lt;%= form.text_field <span class="symbol">:username</span> %&gt;</span><br><span class="line">&lt;% <span class="keyword">end</span> %&gt;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># Rails 5.1:</span></span><br><span class="line">&lt;form action=<span class="string">"/users"</span>&gt;</span><br><span class="line"> &lt;input type=<span class="string">"text"</span> name=<span class="string">"user[username]"</span> /&gt;</span><br><span class="line">&lt;<span class="regexp">/form&gt;</span></span><br><span class="line"><span class="regexp"></span></span><br><span class="line"><span class="regexp"></span></span><br><span class="line"><span class="regexp"># Rails 5.2:</span></span><br><span class="line"><span class="regexp">&lt;form class="new_user" id="new_user" action="/users</span><span class="string">"&gt;</span></span><br><span class="line"><span class="string"> &lt;input type="</span>text<span class="string">" name="</span>user[username]<span class="string">" id="</span>user_username<span class="string">" /&gt;</span></span><br><span class="line"><span class="string">&lt;/form&gt;</span></span><br></pre></td></tr></table></figure></p>
+<ol start="3">
+<li>預設以 remote 傳送
+預設由 Ajax 傳送，在沒有<code>form_with</code>的年代，<code>form_for</code>和<code>form_tag</code>會需要多下一條<code>remote: true</code>指令，如需修改預設值，輸入 local: true。</li>
+</ol>
+<p><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;%= form_with <span class="symbol">model:</span> @user, <span class="symbol">local:</span> <span class="literal">true</span> <span class="keyword">do</span> <span class="params">|form|</span> %&gt;</span><br></pre></td></tr></table></figure></p>
+<p>聽完有沒有覺得 form_with 好棒棒，替我們省下一些事情 XD
+相信不久的將來，由 form_with 取代，指日可待~~</p>
+<hr>
+<p>參考：</p>
+<ol>
+<li><a href="https://link.medium.com/AcZshJ4cYZ" target="_blank" rel="noopener">Rails 5.1’s form_with vs. form_tag vs. form_for</a></li>
+<li><a href="https://link.medium.com/rwR5QyriYZ" target="_blank" rel="noopener">form_with — Building HTML forms in Rails 5.1</a></li>
+<li><a href="https://www.engineyard.com/blog/using_form_with-vs-form_for-vs-form_tag" target="_blank" rel="noopener">USING FORM_WITH VS FORM_FOR VS FORM_TAG</a></li>
+<li><a href="https://rails.ruby.tw/working_with_javascript_in_rails.html" target="_blank" rel="noopener">在 Rails 使用 JavaScript</a></li>
+</ol>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Rails/">#Rails</a><a href="/tags/form-with/">#form_with</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="Rails 在建立表單的時候，form_for 跟 form_with 有什麼不同？" data-url="https://riverye.com/2019/09/14/Rails-在建立表單的時候，form-for-跟-form-with-有什麼不同？/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>如何讓 GitHub 每個 pull request (PR) 有預設模板 · 小菜的 Blog</title>
+    <meta name="description" content="當多人在 GitHub 開發協作，你要發 pull request (以下簡稱 PR ) 時，如果能有個預設範本 (default template) 的話，能節省一些時間，確保自己是否有遺漏該先檢查的事項，也能讓大家有共同的公版，避免格式不一致的問題。 範例：https://g">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/github-pr-template/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="如何讓 GitHub 每個 pull request (PR) 有預設模板 · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="當多人在 GitHub 開發協作，你要發 pull request (以下簡稱 PR ) 時，如果能有個預設範本 (default template) 的話，能節省一些時間，確保自己是否有遺漏該先檢查的事項，也能讓大家有共同的公版，避免格式不一致的問題。 範例：https://g">
+    <meta property="og:image" content="https://riverye.com/art/terminal.svg">
+    <meta property="og:url" content="https://riverye.com/posts/github-pr-template/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="github-pr-template" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/tags/Git/">Git</a>
+          </div>
+          <h1>如何讓 GitHub 每個 pull request (PR) 有預設模板</h1>
+          
+          <div class="byline">
+            <time datetime="2020-07-11">2020.07.11</time>
+            <b></b>
+            2 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E8%AA%AA%E6%98%8E">
+                    說明
+                  </a><a href="#%E6%AD%A5%E9%A9%9F">
+                    步驟
+                  </a><a class="sub" href="#1-%E9%96%8B%E5%A7%8B%E5%89%8D%EF%BC%8C%E5%85%88%E7%9C%8B%E4%B8%8B%E9%A0%90%E8%A8%AD-pr-%E6%98%AF%E9%95%B7%E9%80%99%E6%A8%A3">
+                    1. 開始前，先看下預設 PR 是長這樣
+                  </a><a class="sub" href="#2-%E5%9C%A8%E5%B0%88%E6%A1%88%E6%A0%B9%E7%9B%AE%E9%8C%84%E5%BA%95%E4%B8%8B%E6%96%B0%E5%A2%9E-github-%E8%B3%87%E6%96%99%E5%A4%BE%EF%BC%8C%E8%A3%A1%E9%9D%A2%E6%94%BE-pull_request_template-md-%E6%AA%94%E6%A1%88%EF%BC%8C%E4%B8%A6%E6%92%B0%E5%AF%AB%E6%83%B3%E8%A6%81%E7%9A%84%E9%A0%90%E8%A8%AD">
+                    2. 在專案根目錄底下新增 .github 資料夾，裡面放 pull_request_template.md 檔案，並撰寫想要的預設範本 (支援 Markdown 語法)
+                  </a><a class="sub" href="#3-%E7%99%BC-pr-%E4%B8%A6-merge-%E5%88%B0-base-%E9%80%9A%E5%B8%B8%E9%A0%90%E8%A8%AD%E6%98%AF-master-1">
+                    3. 發 PR 並 merge 到 base (通常預設是 master)
+                  </a><a class="sub" href="#4-%E6%8E%A5%E4%B8%8B%E4%BE%86%E6%AF%8F%E5%80%8B-pr-%E9%83%BD%E6%9C%83%E6%9C%89%E9%A0%90%E8%A8%AD%E7%AF%84%E6%9C%AC%E5%9B%89-1">
+                    4. 接下來每個 PR 都會有預設範本囉
+                  </a><a href="#%E5%B0%8F%E7%B5%90">
+                    小結
+                  </a><a href="#%E7%AF%84%E4%BE%8B">
+                    範例
+                  </a><a href="#%E5%8F%83%E8%80%83%E6%96%87%E4%BB%B6">
+                    參考文件
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h1><span id="說明">說明</span></h1>
+<p>當多人在 <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a> 開發協作，你要發 pull request (以下簡稱 PR ) 時，如果能有個預設範本 (default template) 的話，能節省一些時間，確保自己是否有遺漏該先檢查的事項，也能讓大家有共同的公版，避免格式不一致的問題。</p>
+<h1><span id="步驟">步驟</span></h1>
+<h3 id="1-開始前，先看下預設-pr-是長這樣"><span id="1-開始前先看下預設-pr-是長這樣">1. 開始前，先看下預設 PR 是長這樣</span></h3>
+<p><img src="9IxxWJ4.png" alt></p>
+<h3 id="2-在專案根目錄底下新增-github-資料夾，裡面放-pull_request_template-md-檔案，並撰寫想要的預設"><span id="2-在專案根目錄底下新增-github-資料夾裡面放-pull_request_templatemd-檔案並撰寫想要的預設範本-支援-markdown-語法">2. 在專案根目錄底下新增 <code>.github</code> 資料夾，裡面放 <code>pull_request_template.md</code> 檔案，並撰寫想要的預設範本 (支援 Markdown 語法)</span></h3>
+<p><img src="9Ldz9R5.png" alt></p>
+<p><figure class="highlight md"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="section"># 參考範例:</span></span><br><span class="line"></span><br><span class="line"><span class="strong">**將這支 PR 所做的事情，取代這段文字，描述越詳細越好。**</span></span><br><span class="line"></span><br><span class="line">-----------------</span><br><span class="line"></span><br><span class="line">與這支 PR 有關聯的 Trello 卡片:</span><br><span class="line"></span><br><span class="line">URL: https://trello.com/c/xyzAbC</span><br><span class="line"></span><br><span class="line">提交 PR 前，請先檢查以下是否已完成：</span><br><span class="line"></span><br><span class="line"><span class="bullet">* </span>[ ] 該分支是從最新 <span class="code">`master`</span> 切出來 (如果不是，請先 rebase/merge 它)</span><br><span class="line"><span class="bullet">* </span>[ ] 是否新增測試，或被現有的測試覆蓋</span><br><span class="line"><span class="bullet">* </span>[ ] 這支 PR 是否有明確的標題、內容描述</span><br><span class="line"></span><br><span class="line">-----------------</span><br><span class="line"></span><br><span class="line">補充說明:</span><br></pre></td></tr></table></figure></p>
+<h3 id="3-發-pr-並-merge-到-base-通常預設是-master-1"><span id="3-發-pr-並-merge-到-base-通常預設是-master">3. 發 PR 並 merge 到 base (通常預設是 <code>master</code>)</span></h3>
+<p><img src="Zf76iRd.png" alt></p>
+<h3 id="4-接下來每個-pr-都會有預設範本囉-1"><span id="4-接下來每個-pr-都會有預設範本囉">4. 接下來每個 PR 都會有預設範本囉</span></h3>
+<p>範例：<a href="https://github.com/River-Ye/demo-pull-request-template/pull/2" target="_blank" rel="noopener">https://github.com/River-Ye/demo-pull-request-template/pull/2</a>
+<img src="ugUhhJC.png" alt></p>
+<h1><span id="小結">小結</span></h1>
+<p>有了公版範本後，能將團隊約定的事項先寫好，避免發 PR 前有丟三落四的情況發生。</p>
+<h1><span id="範例">範例</span></h1>
+<p><a href="https://github.com/River-Ye/demo-pull-request-template/" target="_blank" rel="noopener">https://github.com/River-Ye/demo-pull-request-template/</a></p>
+<h1><span id="參考文件">參考文件</span></h1>
+<p><a href="https://docs.github.com/en/github/building-a-strong-community/creating-a-pull-request-template-for-your-repository" target="_blank" rel="noopener">Creating a pull request template for your repository</a></p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Git/">#Git</a><a href="/tags/GitHub/">#GitHub</a><a href="/tags/預設模板/">#預設模板</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="如何讓 GitHub 每個 pull request (PR) 有預設模板" data-url="https://riverye.com/2020/07/11/如何讓-GitHub-每個-pull-request-PR-有預設模板/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>

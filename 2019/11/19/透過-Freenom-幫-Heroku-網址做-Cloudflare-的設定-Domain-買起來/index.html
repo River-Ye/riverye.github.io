@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>透過 Freenom 幫 Heroku 網址做 Cloudflare 的設定(Domain 買起來!!) · 小菜的 Blog</title>
+    <meta name="description" content="Ruby on Rails 專案完成且部署到 Heroku 後，想要有一個專屬 Domain Name 網址並有 HTTPS 的話，本文以 Freenom 購買 Domain 網址，在 Cloudflare 進行 CDN 及 DNS 設定為例。 Heroku 是一個支援多種程式語">
+    <meta name="color-scheme" content="light dark">
+    
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://riverye.com/posts/heroku-cloudflare-domain/">
+    <link rel="alternate" type="application/atom+xml" title="小菜的 Blog" href="/atom.xml">
+    <meta property="og:title" content="透過 Freenom 幫 Heroku 網址做 Cloudflare 的設定(Domain 買起來!!) · 小菜的 Blog">
+    <meta property="og:type" content="article">
+    <meta property="og:description" content="Ruby on Rails 專案完成且部署到 Heroku 後，想要有一個專屬 Domain Name 網址並有 HTTPS 的話，本文以 Freenom 購買 Domain 網址，在 Cloudflare 進行 CDN 及 DNS 設定為例。 Heroku 是一個支援多種程式語">
+    <meta property="og:image" content="https://riverye.com/art/terminal.svg">
+    <meta property="og:url" content="https://riverye.com/posts/heroku-cloudflare-domain/">
+    <script>
+      // Project Pages is the static origin. Root-relative links belong on the public domain.
+      if (location.hostname === 'river-ye.github.io' && location.pathname.startsWith('/riverye.github.io/')) {
+        location.replace('https://riverye.com' + location.pathname.slice('/riverye.github.io'.length) + location.search + location.hash)
+      }
+      try {
+        const t = localStorage.getItem('theme')
+        document.documentElement.dataset.theme =
+          t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  <link rel="stylesheet" href="/_astro/Shell.Y_wlMn74.css"></head>
+  <body data-prod="1" data-ads="1" data-ga="G-DNDWF39JRM" data-post="heroku-cloudflare-domain" data-preview="0">
+    <a class="skip" href="#main">
+      跳至內容
+    </a>
+    <header class="mast wrap">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M1 2h15v15H1zM19 19h15v15H19zM19 2h15L19 17ZM1 34V19h15Z"></path>
+        </svg>
+        小菜的 Blog
+      </a>
+      <nav id="nav" aria-label="主要導覽">
+        <a href="/">
+            首頁
+          </a><a href="/archives/" aria-current="page">
+            所有文章
+          </a><a href="/series/">
+            系列專區
+          </a><a href="/about/">
+            關於我
+          </a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="站內搜尋" title="搜尋文章  ⌘ K">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        </button>
+        <button type="button" id="theme" aria-label="切換深淺色" title="切換深淺色">
+          <span class="day">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"></path>
+</svg>
+          </span>
+          <span class="night">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"></path>
+</svg>
+          </span>
+        </button>
+        <button type="button" id="menu" aria-label="展開導覽" aria-controls="nav" aria-expanded="false">
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h18M3 12h18M3 18h18"></path>
+</svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="reading">
+      
+      <div class="article-column">
+        <header class="article-intro">
+          <div class="kicker">
+            
+            
+            <a href="/categories/教學文/">教學文</a>
+          </div>
+          <h1>透過 Freenom 幫 Heroku 網址做 Cloudflare 的設定(Domain 買起來!!)</h1>
+          
+          <div class="byline">
+            <time datetime="2019-11-19">2019.11.19</time>
+            <b></b>
+            6 分鐘閱讀 
+            <button id="share" aria-label="複製短網址">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14a4 4 0 0 0 6 0l4-4a4.24 4.24 0 1 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.24 4.24 0 0 0 6 6l2-2"></path>
+</svg>
+              分享
+            </button>
+          </div>
+          <details class="toc" open>
+              <summary>本文目錄</summary>
+              <nav>
+                <a href="#%E8%AA%AA%E6%98%8E">
+                    說明
+                  </a><a href="#heroku-cloudflare-freenom-%E6%98%AF%E4%BB%80%E9%BA%BC">
+                    Heroku、Cloudflare、Freenom 是什麼？
+                  </a><a class="sub" href="#heroku-1">
+                    Heroku
+                  </a><a class="sub" href="#cloudflare-1">
+                    Cloudflare
+                  </a><a class="sub" href="#freenom-1">
+                    Freenom
+                  </a><a href="#%E9%96%8B%E5%A7%8B%E5%89%8D">
+                    開始前
+                  </a><a href="#%E5%A6%82%E4%BD%95%E8%A8%AD%E5%AE%9A-heroku-freenom-cloudflare">
+                    如何設定 Heroku、Freenom、Cloudflare
+                  </a><a class="sub" href="#1-%E5%85%88%E5%88%B0-freenom-%E6%8C%91%E4%B8%80%E7%B5%84%E5%96%9C%E6%AD%A1%E7%9A%84-domain-%E8%B3%BC%E8%B2%B7-1">
+                    1. 先到 Freenom 挑一組喜歡的 Domain 購買
+                  </a><a class="sub" href="#2-%E5%9C%A8-heroku-%E9%A6%96%E9%A0%81%E9%BB%9E%E9%81%B8%E8%A9%B2%E5%B0%88%E6%A1%88%E7%9A%84-settings%EF%BC%8C%E5%85%88%E7%A2%BA%E8%AA%8D%E9%83%A8%E7%BD%B2%E7%9A%84%E5%B0%88%E6%A1%88%E8%83%BD%E6%AD%A3%E5%B8%B8%E5%9F%B7%E8%A1%8C%EF%BC%8C%E4%BB%A5%E4%B8%8B%E5%85%A9%E7%A8%AE%E6%96%B9%E6%B3%95%E5%B0%87-domain-%E5%8A%A0%E5%85%A5-%E6%93%87%E4%B8%80%E5%8D%B3">
+                    2. 在 Heroku 首頁點選該專案的 Settings，先確認部署的專案能正常執行，以下兩種方法將 Domain 加入(擇一即可)
+                  </a><a class="sub" href="#3-1-%E5%9C%A8-heroku-%E7%B6%B2%E9%A0%81%E9%BB%9E%E9%81%B8%E3%80%8Cadd-domain%E3%80%8D%E8%BC%B8%E5%85%A5%E3%80%8C%E8%B2%B7%E7%9A%84-domain%E3%80%8D%EF%BC%8C%E4%BE%8B%E5%A6%82%EF%BC%9A%E3%80%8Cthis-is-test-tk%E3%80%8D">
+                    3-1. 在 Heroku 網頁點選「Add domain」輸入「買的 domain」，例如：「this-is-test.tk」
+                  </a><a class="sub" href="#3-2-%E5%9C%A8%E5%B0%88%E6%A1%88%E7%9B%AE%E9%8C%84%E7%9A%84%E7%B5%82%E7%AB%AF%E6%A9%9F%E8%BC%B8%E5%85%A5%E5%A6%82%E4%B8%8B-1">
+                    3-2. 在專案目錄的終端機輸入如下
+                  </a><a class="sub" href="#4-cloudflare-%E7%B6%B2%E9%A0%81%E9%BB%9E%E9%81%B8%E3%80%8C-add-a-site%E3%80%8D">
+                    4. Cloudflare 網頁點選「+Add a Site」
+                  </a><a class="sub" href="#5-%E8%BC%B8%E5%85%A5%E8%B3%BC%E8%B2%B7%E7%9A%84-domain-1">
+                    5. 輸入購買的 Domain
+                  </a><a class="sub" href="#6-%E9%81%B8-free-%E6%8E%A5%E8%91%97%E4%B8%8B%E4%B8%80%E6%AD%A5-1">
+                    6. 選 Free 接著下一步
+                  </a><a class="sub" href="#7-%E8%BC%B8%E5%85%A5-dns-%E8%A8%AD%E5%AE%9A-%E5%BE%8C%E9%9D%A2%E8%AA%AA%E6%98%8E-1">
+                    7. 輸入 DNS 設定 (後面說明)
+                  </a><a class="sub" href="#8-%E8%A8%AD%E5%AE%9A%E5%A6%82%E4%B8%8B%EF%BC%8C%E7%A2%BA%E8%AA%8D%E7%84%A1%E8%AA%A4%E9%BB%9E%E3%80%8Ccontinue%E3%80%8D">
+                    8. 設定如下，確認無誤點「Continue」
+                  </a><a class="sub" href="#9-%E7%A2%BA%E8%AA%8D%E7%84%A1%E8%AA%A4%E5%BE%8C%E9%BB%9E%E3%80%8Cdone-check-nameservers%E3%80%8D">
+                    9. 確認無誤後點「Done, check nameservers」
+                  </a><a class="sub" href="#10-%E8%A4%87%E8%A3%BD%E9%80%99-2-%E5%80%8B-nameserver%EF%BC%8C%E5%9C%A8-freenom-%E6%9C%83%E7%94%A8%E5%88%B0">
+                    10. 複製這 2 個 Nameserver，在 freenom 會用到
+                  </a><a class="sub" href="#11-%E5%9C%A8-freenom-%E7%B6%B2%E9%A0%81%E8%A8%AD%E5%AE%9A-nameserver-1">
+                    11. 在 freenom 網頁設定 Nameserver
+                  </a><a class="sub" href="#12-%E5%B0%87-cloudflare-%E7%9A%84-nameserver-%E8%B2%BC%E5%9C%A8-freenom-1">
+                    12. 將 Cloudflare 的 Nameserver 貼在 freenom
+                  </a><a class="sub" href="#13-%E8%A8%AD%E5%AE%9A%E6%88%90%E5%8A%9F%E7%95%AB%E9%9D%A2%E5%A6%82%E4%B8%8B-1">
+                    13. 設定成功畫面如下
+                  </a><a class="sub" href="#14-%E5%9B%9E-cloudflare-%E9%BB%9E%E3%80%8Cre-check-now%E3%80%8D">
+                    14. 回 Cloudflare 點「Re-check now」
+                  </a><a class="sub" href="#15-%E5%9C%A8-cloudflare-%E9%A6%96%E9%A0%81%E6%9C%83%E7%9C%8B%E5%88%B0%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%8C%E7%AD%89%E5%BE%85%E5%90%8C%E6%99%82%EF%BC%8C%E5%85%88%E6%8A%8A-https-%E8%A8%AD%E5%AE%9A%E9%96%8B%E5%95%9F">
+                    15. 在 Cloudflare 首頁會看到更新中，等待同時，先把 HTTPS 設定開啟
+                  </a><a class="sub" href="#16-cloudflare-%E4%B9%8B%E5%BE%8C%E8%8B%A5%E8%A6%81%E6%94%B9-dns-%E5%8F%AF%E5%9C%A8%E6%AD%A4%E8%AA%BF%E6%95%B4-1">
+                    16. Cloudflare 之後若要改 DNS 可在此調整
+                  </a><a class="sub" href="#17-%E5%9C%A8-ssl-tls-%E7%9A%84-edge-certificates-%E8%A8%AD%E5%AE%9A%E4%B8%AD%EF%BC%8C%E5%95%9F%E5%8B%95%E3%80%8Calways-use-https%E3%80%8D">
+                    17. 在 SSL/TLS 的 Edge Certificates 設定中，啟動「Always Use HTTPS」
+                  </a><a class="sub" href="#18-%E5%9C%A8-ssl-tls-%E7%9A%84-overview-%E4%B8%AD%EF%BC%8C%E8%A8%AD%E5%AE%9A%E6%88%90%E3%80%8Cfull%E3%80%8D">
+                    18. 在 SSL/TLS 的 Overview 中，設定成「Full」
+                  </a><a class="sub" href="#19-%E5%9B%9E-ssl-tls-%E7%9A%84-edge-certificates-%E4%B8%AD%EF%BC%8Cstatus-%E7%9B%AE%E5%89%8D%E7%82%BA%E3%80%8Cpending-validation">
+                    19. 回 SSL/TLS 的 Edge Certificates 中，Status 目前為「Pending Validation」
+                  </a><a class="sub" href="#20-%E7%B6%93%E9%81%8E%E6%BC%AB%E9%95%B7%E7%AD%89%E5%BE%85%EF%BC%8C%E8%AE%8A%E7%B6%A0%E7%87%88%E6%99%82%EF%BC%8C%E7%B6%B2%E5%9D%80%E5%B0%B1%E8%83%BD%E7%80%8F%E8%A6%BD%E5%9B%89">
+                    20. 經過漫長等待，變綠燈時，網址就能瀏覽囉
+                  </a><a href="#%E5%B0%8F%E7%B5%90">
+                    小結
+                  </a>
+              </nav>
+            </details>
+        </header>
+        <article id="article" class="prose">
+    <h1><span id="說明">說明</span></h1>
+<p>Ruby on Rails 專案完成且部署到 <a href="https://www.heroku.com/" target="_blank" rel="noopener">Heroku</a> 後，想要有一個專屬 <a href="https://zh.wikipedia.org/wiki/%E5%9F%9F%E5%90%8D" target="_blank" rel="noopener">Domain Name</a> 網址並有 <a href="https://zh.wikipedia.org/wiki/https" target="_blank" rel="noopener">HTTPS</a> 的話，本文以 Freenom 購買 Domain 網址，在 Cloudflare 進行 CDN 及 DNS 設定為例。</p>
+<h1><span id="heroku-cloudflare-freenom-是什麼">Heroku、Cloudflare、Freenom 是什麼？</span></h1>
+<h3 id="heroku-1"><span id="heroku">Heroku</span></h3>
+<p>Heroku 是一個支援多種程式語言的雲平台即服務。Heroku 作為最元祖的雲平台之一，從 2007 年 6 月起開發，當時它僅支援 Ruby，但後來增加了對 Java、Node.js、Scala、Clojure、Python 以及（未記錄在正式檔案上）PHP 和 Perl 的支援。基礎作業系統是 Debian，在最新的技術堆疊則是基於 Debian 的 Ubuntu。更重要的是 Ruby 程式語言的發明之父<a href="https://zh.wikipedia.org/wiki/%E6%9D%BE%E6%9C%AC%E8%A1%8C%E5%BC%98" target="_blank" rel="noopener">松本行弘</a>（日文：まつもとゆきひろ，網路上大家通常稱他 Matz）也在這上班。</p>
+<p>出處：<a href="https://zh.wikipedia.org/wiki/Heroku" target="_blank" rel="noopener">維基百科</a></p>
+<h3 id="cloudflare-1"><span id="cloudflare">Cloudflare</span></h3>
+<p>Cloudflare 是一間總部位於舊金山的美國跨國 IT 企業，以向客戶提供基於反向代理的內容傳遞網路（Content Delivery Network, CDN）及分布式域名解析服務（Distributed Domain Name Server）為主要業務。Cloudflare可以幫助受保護站點抵禦包拒絕服務攻擊等網路攻擊，確保該網站長期在線，同時提升網站的效能、載入速度以改善訪客體驗。</p>
+<p>出處：<a href="https://zh.wikipedia.org/wiki/CloudFlare" target="_blank" rel="noopener">維基百科</a></p>
+<h3 id="freenom-1"><span id="freenom">Freenom</span></h3>
+<p>Freenom 是世界上第一個也是唯一一個免費功能變數名稱的供應商，運用最近的網路建設和託管技術，打破了壁壘，整合了免費的功能變數名稱，這使得任何企業或個人不花一分錢就可以建立網站和目錄。</p>
+<p>出處：<a href="https://www.freenom.com/zu/aboutfreenom.html" target="_blank" rel="noopener">公司介紹</a></p>
+<h1><span id="開始前">開始前</span></h1>
+<p>你要有：</p>
+<ol>
+<li><a href="https://www.heroku.com/" target="_blank" rel="noopener">Heroku</a> 的帳號密碼 (上面要有已部署好的專案)</li>
+<li><a href="https://www.freenom.com/zu/index.html" target="_blank" rel="noopener">Freenom</a>  的帳號密碼</li>
+<li><a href="https://www.cloudflare.com/zh-tw/" target="_blank" rel="noopener">Cloudflare</a>  的帳號密碼</li>
+</ol>
+<blockquote>
+<p>備註：以下說明，皆在登入 Heroku、Freenom、Cloudflare 狀態下操作</p>
+</blockquote>
+<h1><span id="如何設定-heroku-freenom-cloudflare">如何設定 Heroku、Freenom、Cloudflare</span></h1>
+<h3 id="1-先到-freenom-挑一組喜歡的-domain-購買-1"><span id="1-先到-freenom-挑一組喜歡的-domain-購買">1. 先到 Freenom 挑一組喜歡的 Domain 購買</span></h3>
+<p>文章以「this-is-test.tk」為例</p>
+<h3 id="2-在-heroku-首頁點選該專案的-settings，先確認部署的專案能正常執行，以下兩種方法將-domain-加入-擇一即"><span id="2-在-heroku-首頁點選該專案的-settings先確認部署的專案能正常執行以下兩種方法將-domain-加入擇一即可">2. 在 Heroku 首頁點選該專案的 Settings，先確認部署的專案能正常執行，以下兩種方法將 Domain 加入(擇一即可)</span></h3>
+<p><img src="62TqU8u.png" alt></p>
+<h3 id="3-1-在-heroku-網頁點選「add-domain」輸入「買的-domain」，例如：「this-is-test-tk」"><span id="3-1-在-heroku-網頁點選add-domain輸入買的-domain例如this-is-testtk">3-1. 在 Heroku 網頁點選「Add domain」輸入「買的 domain」，例如：「this-is-test.tk」</span></h3>
+<p><img src="FGiUWpe.png" alt></p>
+<p><img src="BGLEM8V.png" alt></p>
+<h3 id="3-2-在專案目錄的終端機輸入如下-1"><span id="3-2-在專案目錄的終端機輸入如下">3-2. 在專案目錄的終端機輸入如下</span></h3>
+<p>(已做 3-1. 可省略此步驟)<br>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 記得先切換到該專案資料夾</span></span><br><span class="line"></span><br><span class="line">$ heroku domains:add &lt;你買的domain&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 範例</span></span><br><span class="line">$ heroku domains:add this-is-test.tk</span><br><span class="line"></span><br><span class="line"><span class="comment"># 接著回 Heroku 網頁確認是否已加入</span></span><br></pre></td></tr></table></figure></p>
+<p><img src="NJhfgOb.png" alt></p>
+<h3 id="4-cloudflare-網頁點選「-add-a-site」"><span id="4-cloudflare-網頁點選add-a-site">4. Cloudflare 網頁點選「+Add a Site」</span></h3>
+<p><img src="rKAxR5l.png" alt></p>
+<h3 id="5-輸入購買的-domain-1"><span id="5-輸入購買的-domain">5. 輸入購買的 Domain</span></h3>
+<p><img src="NUUIr6p.png" alt></p>
+<h3 id="6-選-free-接著下一步-1"><span id="6-選-free-接著下一步">6. 選 Free 接著下一步</span></h3>
+<p><img src="IaVD23J.png" alt></p>
+<h3 id="7-輸入-dns-設定-後面說明-1"><span id="7-輸入-dns-設定-後面說明">7. 輸入 DNS 設定 (後面說明)</span></h3>
+<p><img src="wYA92yk.png" alt></p>
+<h3 id="8-設定如下，確認無誤點「continue」"><span id="8-設定如下確認無誤點continue">8. 設定如下，確認無誤點「Continue」</span></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Value</th>
+<th>TTL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CNAME</td>
+<td>&lt;你買的 Domain&gt;</td>
+<td>&lt;原本 Heroku 網址&gt;</td>
+<td>Automatic</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>www</td>
+<td>&lt;你買的 Domain&gt;</td>
+<td>Automatic</td>
+</tr>
+</tbody>
+</table>
+<p>範例如下：(此範例連結之後會失效)</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Value</th>
+<th>TTL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CNAME</td>
+<td>this-is-test.tk</td>
+<td>test-freenom-and-cloudflare.herokuapp.com</td>
+<td>Automatic</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>www</td>
+<td>this-is-test.tk</td>
+<td>Automatic</td>
+</tr>
+</tbody>
+</table>
+<p><img src="kTTFgke.png" alt></p>
+<h3 id="9-確認無誤後點「done-check-nameservers」"><span id="9-確認無誤後點done-check-nameservers">9. 確認無誤後點「Done, check nameservers」</span></h3>
+<p><img src="ws04oId.png" alt></p>
+<h3 id="10-複製這-2-個-nameserver，在-freenom-會用到"><span id="10-複製這-2-個-nameserver在-freenom-會用到">10. 複製這 2 個 Nameserver，在 freenom 會用到</span></h3>
+<blockquote>
+<p>可能會與我的不同</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Nameserver 1</th>
+<th>Nameserver 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dara.ns.cloudflare.com</td>
+<td>scott.ns.cloudflare.com</td>
+</tr>
+</tbody>
+</table>
+<p><img src="s2WcK0l.png" alt></p>
+<h3 id="11-在-freenom-網頁設定-nameserver-1"><span id="11-在-freenom-網頁設定-nameserver">11. 在 freenom 網頁設定 Nameserver</span></h3>
+<blockquote>
+<p>流程：<br>
+freenom → Services → My Domains → Manage Domain → Management Tools → Nameservers → User custom nameservers(enter below) → 輸入 cloudflare 的 Nameserver → 點「Change Nameservers」</p>
+</blockquote>
+<p><img src="sBOBFeu.png" alt></p>
+<h3 id="12-將-cloudflare-的-nameserver-貼在-freenom-1"><span id="12-將-cloudflare-的-nameserver-貼在-freenom">12. 將 Cloudflare 的 Nameserver 貼在 freenom</span></h3>
+<blockquote>
+<p>可能會與我的不同</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Nameserver 1</th>
+<th>Nameserver 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dara.ns.cloudflare.com</td>
+<td>scott.ns.cloudflare.com</td>
+</tr>
+</tbody>
+</table>
+<p><img src="ouCGjwS.png" alt></p>
+<h3 id="13-設定成功畫面如下-1"><span id="13-設定成功畫面如下">13. 設定成功畫面如下</span></h3>
+<p><img src="DX6HABx.png" alt></p>
+<h3 id="14-回-cloudflare-點「re-check-now」"><span id="14-回-cloudflare-點re-check-now">14. 回 Cloudflare 點「Re-check now」</span></h3>
+<p><img src="ImNemsA.png" alt></p>
+<h3 id="15-在-cloudflare-首頁會看到更新中，等待同時，先把-https-設定開啟"><span id="15-在-cloudflare-首頁會看到更新中等待同時先把-https-設定開啟">15. 在 Cloudflare 首頁會看到更新中，等待同時，先把 HTTPS 設定開啟</span></h3>
+<p><img src="qPhcfQw.png" alt></p>
+<h3 id="16-cloudflare-之後若要改-dns-可在此調整-1"><span id="16-cloudflare-之後若要改-dns-可在此調整">16. Cloudflare 之後若要改 DNS 可在此調整</span></h3>
+<p><img src="gqgsuJj.png" alt></p>
+<h3 id="17-在-ssl-tls-的-edge-certificates-設定中，啟動「always-use-https」"><span id="17-在-ssltls-的-edge-certificates-設定中啟動always-use-https">17. 在 SSL/TLS 的 Edge Certificates 設定中，啟動「Always Use HTTPS」</span></h3>
+<p><img src="tNP2I4J.png" alt></p>
+<h3 id="18-在-ssl-tls-的-overview-中，設定成「full」"><span id="18-在-ssltls-的-overview-中設定成full">18. 在 SSL/TLS 的 Overview 中，設定成「Full」</span></h3>
+<p><img src="Qxe39NM.png" alt></p>
+<h3 id="19-回-ssl-tls-的-edge-certificates-中，status-目前為「pending-validation"><span id="19-回-ssltls-的-edge-certificates-中status-目前為pending-validation">19. 回 SSL/TLS 的 Edge Certificates 中，Status 目前為「Pending Validation」</span></h3>
+<blockquote>
+<p>等它從黃燈變綠燈，所需時間短則 10-30 分鐘，長則 1 天左右</p>
+</blockquote>
+<p><s>人品好壞就看這次了</s></p>
+<p><img src="RfAJDna.png" alt></p>
+<h3 id="20-經過漫長等待，變綠燈時，網址就能瀏覽囉"><span id="20-經過漫長等待變綠燈時網址就能瀏覽囉">20. 經過漫長等待，變綠燈時，網址就能瀏覽囉</span></h3>
+<blockquote>
+<p>測試下來約 2 小時左右才變綠燈</p>
+</blockquote>
+<p><img src="odMdnFU.png" alt></p>
+<h1><span id="小結">小結</span></h1>
+<p>寫這篇真的是漫長的等待，後面把 HTTPS 設定完成後，再來就是被動地等待，前面只要設定正確，時間會證明一切的~~</p>
+
+  </article>
+        <div class="page-jumps" role="group" aria-label="頁面快速捲動">
+          <button type="button" data-jump="top" aria-label="回到頁首" title="回到頁首">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path>
+</svg>
+          </button>
+          <button type="button" data-jump="bottom" aria-label="前往頁尾" title="前往頁尾">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20h14M12 4v12m-6-6 6 6 6-6"></path>
+</svg>
+          </button>
+        </div>
+        <div class="tags">
+          <a href="/tags/Cloudflare/">#Cloudflare</a><a href="/tags/Freenom/">#Freenom</a><a href="/tags/Heroku/">#Heroku</a><a href="/archives/?tag=Domain">#Domain</a>
+        </div>
+        
+        <section id="comments">
+            <h2>留言</h2>
+            <div id="disqus_thread" data-id="透過 Freenom 幫 Heroku 網址做 Cloudflare 的設定(Domain 買起來!!)" data-url="https://riverye.com/2019/11/19/透過-Freenom-幫-Heroku-網址做-Cloudflare-的設定-Domain-買起來/">
+              <p>
+                正在載入 Disqus 留言…
+              </p>
+            </div>
+          </section>
+      </div>
+    </div>
+    </main>
+    <footer class="wrap foot">
+      <span>© 2026 River Ye</span>
+      <a href="/privacy.html">隱私權政策</a>
+      <button id="consent">統計偏好</button>
+      <a href="https://github.com/River-Ye" rel="me">
+        GitHub
+      </a>
+      <a href="/atom.xml">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2"></path>
+</svg> 訂閱
+      </a>
+    </footer>
+    <dialog id="site-search-dialog" aria-label="搜尋文章">
+      <div class="query">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 21l-5.2-5.2 M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0"></path>
+</svg>
+        <input type="search" id="q" aria-label="關鍵字" autocomplete="off" placeholder="搜尋文章或程式碼…">
+        <button aria-label="關閉搜尋" type="button" id="close">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 5l14 14M19 5 5 19"></path>
+</svg>
+        </button>
+      </div>
+      <div class="filter">
+        <select id="scope" aria-label="篩選系列">
+          <option value="">所有系列</option>
+          <option value="ithome-12">Linux 工具與 Rails 開發</option><option value="ithome-13">Rails 實戰與網站優化</option><option value="ithome-11">Codewars 與 LeetCode 刷題筆記</option>
+        </select>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="consent-panel" hidden>
+        允許使用 Google Analytics 統計閱讀與互動情形？<a href="/privacy.html">隱私權政策</a>
+        <button data-opt="no">拒絕</button>
+        <button data-opt="yes">允許</button>
+      </aside>
+    <script type="module" src="/_astro/Shell.astro_astro_type_script_index_0_lang.D6m5ab4p.js"></script>
+  </body>
+</html>
